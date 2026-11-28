@@ -1327,8 +1327,8 @@ function renderModuloContenido(id){
   var totalMod=m.actividades.length;
   html+=`<div class="section"><h3>✏️ Actividades <span class="badge">${visibles.length} de ${totalMod}</span></h3>`;
   html+=`<p style="font-size:.82rem;color:var(--text-muted);margin-bottom:12px">Esta sesión muestra ${visibles.length} actividades. Al reabrir el archivo verás otras distintas. ¡Sigue practicando!</p>`;
-  visibles.forEach(function(idx){
-    html+=renderActividad(m.actividades[idx],id,idx);
+  visibles.forEach(function(idx,n){
+    html+=renderActividad(m.actividades[idx],id,idx,n+1);
   });
   html+=`</div>`;
   // Consolidación
@@ -1428,12 +1428,12 @@ function seleccionarSimple(el,rId,sel,correcta){
   }
 }
 
-function renderActividad(act,modId,idx){
+function renderActividad(act,modId,idx,numMostrado){
   const aId=`act-${modId}-${idx}`;
   const est=ESTADO.modulos[modId];
   const estadoAct=est.actividades[idx]||{intentos:0,correcta:false,primerIntento:null};
   let html=`<div class="actividad ${estadoAct.correcta?'respondida-correcta':''}" id="${aId}" data-tipo="${act.tipo}" data-mod="${modId}" data-idx="${idx}">
-    <div class="act-enunciado"><span class="act-num">${idx+1}</span>${act.enunciado}</div>`;
+    <div class="act-enunciado"><span class="act-num">${numMostrado||idx+1}</span>${act.enunciado}</div>`;
   switch(act.tipo){
     case 'opcion_multiple':
     case 'verdadero_falso':{
