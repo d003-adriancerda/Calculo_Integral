@@ -350,7 +350,7 @@ footer{padding:20px;text-align:center;color:var(--text-muted);font-size:.82rem}
 
   <footer>
     Curso-taller de recuperación · Cálculo Integral · Diseñado para aprendizaje autosuficiente<br>
-    Tus datos se guardan solo en este navegador (localStorage). Descarga tu portafolio para enviarlo al docente.
+    Tus datos se guardan solo en este navegador (localStorage). Descarga tu portafolio para enviarlo al Dr. J. Adrián Cerda.
   </footer>
 </div>
 
@@ -1504,16 +1504,19 @@ function renderOrdenItems(pasos,aId){
   return shuffled.map((p,i)=>`<div class="orden-item" data-orden="${p.orden}">
     <span class="pos">${i+1}</span>
     <span class="txt">${p.texto}</span>
-    <button class="up" onclick="moverOrden('${aId}',${i},-1)">↑</button>
-    <button class="down" onclick="moverOrden('${aId}',${i},1)">↓</button>
+    <button class="up" onclick="moverOrden('${aId}',this,-1)">↑</button>
+    <button class="down" onclick="moverOrden('${aId}',this,1)">↓</button>
   </div>`).join('');
 }
-function moverOrden(aId,i,dir){
+function moverOrden(aId,btn,dir){
   const list=$('orden-'+aId);
+  const item=btn.closest('.orden-item');
   const items=[...list.querySelectorAll('.orden-item')];
+  const i=items.indexOf(item);
   const j=i+dir;
-  if(j<0||j>=items.length)return;
-  list.insertBefore(items[j],items[i]);
+  if(i<0||j<0||j>=items.length)return;
+  if(dir<0) list.insertBefore(item,items[j]);
+  else list.insertBefore(items[j],item);
   // Update pos numbers
   [...list.querySelectorAll('.orden-item')].forEach((it,k)=>it.querySelector('.pos').textContent=k+1);
 }
@@ -2386,7 +2389,7 @@ function descargarPortafolioCompleto(){
   <hr>
   <p style="font-size:.85rem;color:#666">
   Este portafolio se genera automáticamente a partir de tu actividad en el curso-taller interactivo.<br>
-  Envíalo a tu docente como evidencia de tu proceso de recuperación.<br>
+  Envíalo al Dr. J. Adrián Cerda como evidencia de tu proceso de recuperación.<br>
   Generado: ${ts}
   </p>
   </body></html>`;
