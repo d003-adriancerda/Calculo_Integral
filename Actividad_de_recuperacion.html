@@ -1554,7 +1554,7 @@ function selEmp(aId,side,idx){
       empSel[aId].Relem.classList.add('correct','matched');
       empSel[aId].Relem.classList.remove('selected');
       empSel[aId]={};
-      const matched=cont.querySelectorAll('.emp-item.matched').length;
+      const matched=cont.querySelectorAll('.emp-item[data-side="L"].matched').length;
       $('emp-status-'+aId).textContent=`${matched}/${act.parejas.length} emparejados`;
     }else{
       const leftElem=cont.querySelectorAll('.emp-item[data-side="L"]')[empSel[aId].L];
@@ -1724,7 +1724,7 @@ function verificarEmparejar(aId,idx){
   const cont=$(aId);
   const modId=cont.dataset.mod;
   const act=getModulo(modId).actividades[idx];
-  const matched=cont.querySelectorAll('.emp-item.matched').length;
+  const matched=cont.querySelectorAll('.emp-item[data-side="L"].matched').length;
   const isCorrect=matched===act.parejas.length;
   const fb=$('fb-'+aId);
   registrarIntento(modId,idx,isCorrect);
