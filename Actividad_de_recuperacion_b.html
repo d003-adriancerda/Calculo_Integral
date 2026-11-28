@@ -336,11 +336,15 @@ footer{padding:20px;text-align:center;color:var(--text-muted);font-size:.82rem}
       <a onclick="irDashboard()">← Dashboard</a>
       <span class="sep">/</span>
       <span id="bc-modulo">Módulo</span>
+      <button class="btn btn-ghost btn-sm" onclick="irDashboard()" style="margin-left:auto">🏠 Regresar al Dashboard</button>
     </div>
     <div id="module-content"></div>
     <div style="text-align:center;margin:20px 0">
+      <button class="btn" id="btn-evidencia" onclick="descargarEvidenciaSesion(moduloActual)" disabled style="margin-bottom:10px">📄 Descargar evidencia de los 3 ejercicios (opcional)</button>
+      <br>
       <button class="btn btn-primary btn-lg" id="btn-dominar" onclick="marcarDominado()" disabled>🎓 Marcar módulo como dominado y descargar reporte</button>
       <div id="dominar-msg" style="margin-top:8px;font-size:.85rem;color:var(--text-muted)"></div>
+      <div style="margin-top:14px"><button class="btn" onclick="irDashboard()">🏠 Regresar al Dashboard</button></div>
     </div>
   </section>
 
@@ -893,6 +897,30 @@ const MODULES = [
   criterioDominio:0.8
 }
 ];
+/* Baraja (una sola vez, con semilla fija) las opciones de cada reactivo y remapea
+   correcta / correctas / claves de errores, para que la respuesta correcta no quede siempre en A. */
+(function barajarOpcionesFijas(){
+  let semilla=20260101;
+  const rnd=()=>{semilla=(semilla*9301+49297)%233280;return semilla/233280};
+  MODULES.forEach(m=>(m.actividades||[]).forEach(a=>{
+    if(!Array.isArray(a.opciones)||a.opciones.length<2)return;
+    const n=a.opciones.length;
+    const perm=[...Array(n).keys()];
+    for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]];}
+    const inv=[];perm.forEach((orig,k)=>{inv[orig]=k});
+    a.opciones=perm.map(o=>a.opciones[o]);
+    if(a.tipo==='opcion_multiple'&&typeof a.correcta==='number')a.correcta=inv[a.correcta];
+    if(a.tipo==='seleccion_multiple'&&Array.isArray(a.correctas))a.correctas=a.correctas.map(c=>inv[c]).sort((x,y)=>x-y);
+    if(a.feedback&&a.feedback.errores&&typeof a.feedback.errores==='object'){
+      const nuevo={};
+      Object.keys(a.feedback.errores).forEach(k=>{
+        const kk=Number(k);
+        nuevo[(Number.isInteger(kk)&&kk>=0&&kk<n)?inv[kk]:k]=a.feedback.errores[k];
+      });
+      a.feedback.errores=nuevo;
+    }
+  }));
+})();
 
 const FORMULAS_REFERENCIA = [
   {f:"$\\int k\\,dx$", r:"$k\\cdot x+C$"},
@@ -1126,11 +1154,12 @@ function renderDashboard(){
   grid.innerHTML='';
   MODULES.filter(m=>m.id!=='m0').forEach(m=>{
     const est=ESTADO.modulos[m.id];
-    let estadoClase='locked',estadoTxt='🔒 Bloqueado',icono='🔒';
+    let estadoClase='available',estadoTxt='📖 Disponible',icono=m.icono;
     if(est.dominado){estadoClase='completed';estadoTxt='✅ Completado';icono=m.icono}
     else if(est.completado){estadoClase='in-progress';estadoTxt='🎯 En curso';icono=m.icono}
     else if(est.desbloqueado){estadoClase='available';estadoTxt='📖 Disponible';icono=m.icono}
-    const pct=Math.round((est.scoreActividades/est.totalActividades)*100);
+    const rs=resultadoSesion(m.id);
+    const pct=rs.total>0?Math.round((rs.correctas/rs.total)*100):0;
     const card=document.createElement('div');
     card.className='module-card '+estadoClase;
     setHTML(card,`
@@ -1152,8 +1181,9 @@ function renderDashboard(){
   let totalDone=0,totalAct=0;
   mods.forEach(m=>{
     const e=ESTADO.modulos[m.id];
-    totalDone+=e.scoreActividades;
-    totalAct+=e.totalActividades;
+    const rsG=resultadoSesion(m.id);
+    totalDone+=rsG.correctas;
+    totalAct+=rsG.total;
   });
   // Add consolidation bonus
   let dominatedCount=mods.filter(m=>ESTADO.modulos[m.id].dominado).length;
@@ -1293,6 +1323,7 @@ function renderModuloContenido(id){
   }
   // Actividades (3 por sesión, seleccionadas aleatoriamente)
   var visibles=getActividadesVisibles(id);
+  iniciarSesion(id,visibles);
   var totalMod=m.actividades.length;
   html+=`<div class="section"><h3>✏️ Actividades <span class="badge">${visibles.length} de ${totalMod}</span></h3>`;
   html+=`<p style="font-size:.82rem;color:var(--text-muted);margin-bottom:12px">Esta sesión muestra ${visibles.length} actividades. Al reabrir el archivo verás otras distintas. ¡Sigue practicando!</p>`;
@@ -1574,7 +1605,6 @@ function verificarOpcion(aId){
     cont.querySelectorAll('.opcion')[sel].classList.add('correct');
     fb.className='feedback show ok';
     setHTML(fb,act.feedback.correcto);
-    descargarEvidenciaActividad(modId,idx,true,act.enunciado,opciones[sel]);
   }else{
     cont.querySelectorAll('.opcion')[sel].classList.add('incorrect');
     cont.querySelectorAll('.opcion')[correctIdx].classList.add('correct');
@@ -1617,7 +1647,6 @@ function verificarMulti(aId){
     opts.forEach((o,i)=>{if(correctSet.has(i))o.classList.add('correct')});
     fb.className='feedback show ok';
     setHTML(fb,act.feedback.correcto);
-    descargarEvidenciaActividad(modId,idx,true,act.enunciado,selected.map(i=>act.opciones[i]).join(', '));
   }else{
     opts.forEach((o,i)=>{
       if(correctSet.has(i)&&selSet.has(i))o.classList.add('correct');
@@ -1655,7 +1684,6 @@ function verificarHueco(aId,idx){
     input.style.borderColor='var(--success)';
     fb.className='feedback show ok';
     setHTML(fb,act.feedbackCorrecto);
-    descargarEvidenciaActividad(modId,idx,true,act.enunciado,val);
   }else{
     input.style.borderColor='var(--danger)';
     fb.className='feedback show err';
@@ -1681,7 +1709,6 @@ function verificarOrden(aId,idx){
     items.forEach(it=>it.style.borderColor='var(--success)');
     fb.className='feedback show ok';
     setHTML(fb,act.feedback.correcto);
-    descargarEvidenciaActividad(modId,idx,true,act.enunciado,'Orden correcto');
   }else{
     fb.className='feedback show err';
     setHTML(fb,act.feedback.errores||'El orden no es correcto. Revisa cuál paso debe ir primero.');
@@ -1702,7 +1729,6 @@ function verificarEmparejar(aId,idx){
     cont.classList.add('respondida-correcta');
     fb.className='feedback show ok';
     setHTML(fb,act.feedback.correcto);
-    descargarEvidenciaActividad(modId,idx,true,act.enunciado,'Todos emparejados');
   }else{
     fb.className='feedback show err';
     setHTML(fb,`Llevas ${matched}/${act.parejas.length} correctos. `+(act.feedback.errores||'Sigue intentando.'));
@@ -1727,7 +1753,6 @@ function verificarNumerica(aId,idx){
     input.style.borderColor='var(--success)';
     fb.className='feedback show ok';
     setHTML(fb,act.feedbackCorrecto);
-    descargarEvidenciaActividad(modId,idx,true,act.enunciado,val);
   }else{
     input.style.borderColor='var(--danger)';
     fb.className='feedback show err';
@@ -1815,6 +1840,26 @@ function generarPistaGenerica(act,nivel,modId){
 /* ============================================================
    REGISTRO DE INTENTOS Y ERRORES
    ============================================================ */
+function iniciarSesion(modId,visibles){
+  const est=ESTADO.modulos[modId];
+  est.sesion={ids:visibles.slice(),respondidas:{},correctas:{}};
+  visibles.forEach(idx=>{
+    if(est.actividades[idx]&&est.actividades[idx].correcta){
+      est.sesion.correctas[idx]=true;
+      est.sesion.respondidas[idx]=true;
+    }
+  });
+  saveState();
+}
+/* Resultado de la sesión actual (los 3 ejercicios que se muestran) */
+function resultadoSesion(modId){
+  const est=ESTADO.modulos[modId];
+  const s=est.sesion||{ids:[],respondidas:{},correctas:{}};
+  const total=s.ids.length||3;
+  const correctas=s.ids.filter(i=>s.correctas[i]).length;
+  const respondidas=s.ids.filter(i=>s.respondidas[i]).length;
+  return {total,correctas,respondidas,completa:s.ids.length>0&&respondidas===s.ids.length};
+}
 function registrarIntento(modId,idx,correcto){
   if(modId==='m0'){
     if(!ESTADO.m0.intentos[idx])ESTADO.m0.intentos[idx]=0;
@@ -1832,6 +1877,10 @@ function registrarIntento(modId,idx,correcto){
   if(correcto&&!est.actividades[idx].correcta){
     est.actividades[idx].correcta=true;
     est.scoreActividades++;
+  }
+  if(est.sesion){
+    est.sesion.respondidas[idx]=true;
+    if(correcto) est.sesion.correctas[idx]=true;
   }
   est.completado=est.scoreActividades>=Math.ceil(est.totalActividades*0.5);
   saveState();
@@ -1879,19 +1928,23 @@ function actualizarEstadoDominar(modId){
   if(modId==='m0')return;
   const est=ESTADO.modulos[modId];
   const m=getModulo(modId);
-  const pct=est.scoreActividades/est.totalActividades;
+  const r=resultadoSesion(modId);
+  const pct=r.total>0?r.correctas/r.total:0;
+  const sesionCompleta=r.completa;
+  const bEv=$('btn-evidencia'); if(bEv) bEv.disabled=!sesionCompleta;
   const cumpleConsolidacion=est.consolidacionHecha;
   const btn=$('btn-dominar');
   const msg=$('dominar-msg');
   if(!btn)return;
-  const cumplePct=pct>=m.criterioDominio;
+  const cumplePct=pct>=m.criterioDominio && sesionCompleta;
   if(cumplePct&&cumpleConsolidacion){
     btn.disabled=false;
     msg.textContent='¡Listo! Has alcanzado el criterio de dominio ('+Math.round(pct*100)+'% + consolidación).';
   }else{
     btn.disabled=true;
     let faltan=[];
-    if(!cumplePct)faltan.push(`alcanzar ${Math.round(m.criterioDominio*100)}% de aciertos (vas ${est.scoreActividades}/${est.totalActividades} = ${Math.round(pct*100)}%)`);
+    if(!sesionCompleta)faltan.push(`responder los ${r.total} ejercicios de la sesión`);
+    if(!cumplePct&&sesionCompleta)faltan.push(`alcanzar ${Math.round(m.criterioDominio*100)}% de aciertos (vas ${r.correctas}/${r.total} en esta sesión)`);
     if(!cumpleConsolidacion)faltan.push('completar la consolidación');
     msg.textContent='Para marcar como dominado te falta: '+faltan.join(' y ')+'.';
   }
@@ -2145,6 +2198,41 @@ function descargarTexto(filename,content,mime='text/plain'){
   document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+/* Evidencia opcional de la sesión: la descarga el alumno al terminar los 3 ejercicios */
+function descargarEvidenciaSesion(modId){
+  const est=ESTADO.modulos[modId], m=getModulo(modId), s=est.sesion;
+  const r=resultadoSesion(modId);
+  if(!s||!r.completa){toast('Termina los 3 ejercicios de la sesión para descargar la evidencia','info');return}
+  const ts=fechaHora();
+  let txt=`EVIDENCIA DE EJERCICIOS
+======================
+Estudiante: ${ESTADO.usuario.nombre||'(sin nombre)'}
+Grupo: ${ESTADO.usuario.grupo||'(sin grupo)'}
+Fecha: ${ts}
+
+Módulo: ${m.num}. ${m.titulo}
+
+`;
+  s.ids.forEach((idx,n)=>{
+    const a=m.actividades[idx];
+    const ok=!!s.correctas[idx];
+    const intentos=(est.actividades[idx]&&est.actividades[idx].intentos)||0;
+    txt+=`Ejercicio ${n+1}: ${String(a.enunciado).replace(/<[^>]+>/g,'')}
+Resultado: ${ok?'CORRECTO':'INCORRECTO / NO RESUELTO'}
+Intentos: ${intentos}
+
+`;
+  });
+  txt+=`Resultado de la sesión: ${r.correctas} de ${r.total} correctos.
+
+---
+Generado por el Curso-Taller de Recuperación de Cálculo Integral.
+`;
+  const filename=`evidencia_sesion_${modId}_${Date.now()}.txt`;
+  descargarTexto(filename,txt);
+  ESTADO.evidencias.push({tipo:'evidencia_sesion',modId,fecha:ts,filename});
+  saveState();
+}
 function descargarEvidenciaActividad(modId,idx,correcta,enunciado,respuesta){
   const ts=fechaHora();
   const m=getModulo(modId);
@@ -2175,7 +2263,8 @@ function descargarReporteModulo(modId){
   const m=getModulo(modId);
   const est=ESTADO.modulos[modId];
   const ts=fechaHora();
-  const pct=Math.round((est.scoreActividades/est.totalActividades)*100);
+  const rs=resultadoSesion(modId);
+  const pct=rs.total>0?Math.round((rs.correctas/rs.total)*100):0;
   let html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte ${m.titulo}</title>
   <style>body{font-family:Arial,sans-serif;max-width:700px;margin:20px auto;padding:20px;color:#333;background:#fff}
   h1{color:#333}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px}
@@ -2188,8 +2277,8 @@ function descargarReporteModulo(modId){
   <h2>Resumen</h2>
   <table>
   <tr><th>Métrica</th><th>Valor</th></tr>
-  <tr><td>Actividades totales</td><td>${est.totalActividades}</td></tr>
-  <tr><td>Actividades correctas</td><td>${est.scoreActividades}</td></tr>
+  <tr><td>Ejercicios de la sesión</td><td>${rs.total}</td></tr>
+  <tr><td>Ejercicios correctos (sesión)</td><td>${rs.correctas}</td></tr>
   <tr><td>Porcentaje de aciertos</td><td>${pct}%</td></tr>
   <tr><td>Consolidación completada</td><td>${est.consolidacionHecha?'Sí':'No'}</td></tr>
   <tr><td>Módulo dominado</td><td>${est.dominado?'Sí ✓':'No'}</td></tr>
@@ -2200,9 +2289,10 @@ function descargarReporteModulo(modId){
   <h2>Detalle de actividades</h2>
   <table>
   <tr><th>#</th><th>Intentos</th><th>Correcta</th></tr>`;
-  m.actividades.forEach((a,i)=>{
+  (est.sesion?est.sesion.ids:[]).forEach((i,n)=>{
     const aEst=est.actividades[i]||{intentos:0,correcta:false};
-    html+=`<tr><td>${i+1}</td><td>${aEst.intentos||0}</td><td class="${aEst.correcta?'ok':'err'}">${aEst.correcta?'✓':'—'}</td></tr>`;
+    const ok=!!(est.sesion&&est.sesion.correctas[i]);
+    html+=`<tr><td>${n+1}</td><td>${aEst.intentos||0}</td><td class="${ok?'ok':'err'}">${ok?'✓':'—'}</td></tr>`;
   });
   html+=`</table>
   <h2>Objetivo del módulo</h2>
@@ -2224,14 +2314,15 @@ function descargarPortafolioCompleto(){
   let htmlModulos='';
   mods.forEach(m=>{
     const e=ESTADO.modulos[m.id];
-    const pct=Math.round((e.scoreActividades/e.totalActividades)*100);
+    const rs=resultadoSesion(m.id);
+    const pct=rs.total>0?Math.round((rs.correctas/rs.total)*100):0;
     if(e.dominado)totalDom++;
-    totalAct+=e.totalActividades;
-    totalCorrect+=e.scoreActividades;
+    totalAct+=rs.total;
+    totalCorrect+=rs.correctas;
     htmlModulos+=`<tr>
       <td>M${m.num}: ${m.titulo}</td>
       <td>${e.desbloqueado?'Sí':'No'}</td>
-      <td>${e.scoreActividades}/${e.totalActividades}</td>
+      <td>${rs.correctas}/${rs.total}</td>
       <td>${pct}%</td>
       <td>${e.consolidacionHecha?'✓':'—'}</td>
       <td>${e.dominado?'✓🏅':'—'}</td>
@@ -2322,8 +2413,8 @@ function descargarPortafolioCompleto(){
       completado:e.completado,
       dominado:e.dominado,
       insignia:e.insignia,
-      scoreActividades:e.scoreActividades,
-      totalActividades:e.totalActividades,
+      scoreActividades:resultadoSesion(m.id).correctas,
+      totalActividades:resultadoSesion(m.id).total,
       consolidacionHecha:e.consolidacionHecha,
       actividades:e.actividades,
       primerAcceso:e.primerAcceso,
@@ -2383,9 +2474,10 @@ function renderProgresoDetallado(){
   let html='<table style="width:100%;font-size:.85rem"><tr><th>Módulo</th><th>Aciertos</th><th>%</th><th>Estado</th></tr>';
   mods.forEach(m=>{
     const e=ESTADO.modulos[m.id];
-    const pct=Math.round((e.scoreActividades/e.totalActividades)*100);
+    const rs=resultadoSesion(m.id);
+    const pct=rs.total>0?Math.round((rs.correctas/rs.total)*100):0;
     const estado=e.dominado?'✅':e.desbloqueado?'📖':'🔒';
-    html+=`<tr><td>${estado} M${m.num}</td><td>${e.scoreActividades}/${e.totalActividades}</td><td>${pct}%</td><td>${e.dominado?'Dominado':e.desbloqueado?'Disponible':'Bloqueado'}</td></tr>`;
+    html+=`<tr><td>${estado} M${m.num}</td><td>${rs.correctas}/${rs.total}</td><td>${pct}%</td><td>${e.dominado?'Dominado':e.desbloqueado?'Disponible':'Bloqueado'}</td></tr>`;
   });
   html+='</table>';
   html+=`<div style="margin-top:14px;padding:10px;background:var(--surface-2);border-radius:8px;font-size:.85rem">
