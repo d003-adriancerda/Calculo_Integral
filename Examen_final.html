@@ -240,15 +240,12 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .toast.error{background:var(--danger)}
 .toast.warning{background:var(--warning)}
 .hidden{display:none!important}
-.pending-badge{display:inline-block;background:var(--warning);color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-left:8px}
 .badge-alt{display:inline-block;background:var(--curvauno);color:#fff;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600}
 .arch-info{background:#fff;border-radius:12px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:18px;border-top:3px solid var(--gold)}
 .arch-info h2{font-size:1rem;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .arch-info details{margin-bottom:8px;border-left:2px solid var(--lineas);padding-left:14px}
 .arch-info summary{cursor:pointer;font-weight:600;color:var(--institucional);font-size:.9rem;padding:4px 0}
 .arch-info details[open] summary{color:var(--gold)}
-.arch-info .code-block{background:#1e293b;color:#e2e8f0;padding:14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.78rem;overflow-x:auto;margin:10px 0;white-space:pre}
-.arch-info .code-block .cm{color:#94a3b8}
 .arch-info p{font-size:.88rem;color:var(--text);margin:6px 0}
 .arch-info ul{font-size:.85rem;color:var(--text);padding-left:20px;margin:6px 0}
 .arch-info ul li{margin:3px 0}
@@ -408,7 +405,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
         </div>
 
         <div class="prof-tab-content active" id="ptab-students">
-          <h3 style="margin-bottom:10px;color:var(--institucional)">Estudiantes que han entrado al examen</h3>
+          <h3 style="margin-bottom:10px;color:var(--institucional)">Registros del examen</h3>
           <div class="config-row"><label>Mostrar:</label>
             <select id="filtroEsp" onchange="renderStudentsList()">
               <option value="todos">Todos</option>
@@ -422,7 +419,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
         <div class="prof-tab-content" id="ptab-config">
           <div class="config-section">
             <h3>🧩 Modo alternativo (alumnos con adaptaciones)</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Escribe una matrícula por línea, seguida de los minutos por ejercicio (120 o 180), separados por coma. Ejemplo: <code>2024-CI-039, 180</code>. Los alumnos de esta lista ven solo un ejercicio por día: el 1 el primer día, el 2 el segundo, y así hasta el 4.</p>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Escribe una matrícula por línea, seguida de los minutos por ejercicio (de 1 a 360), separados por coma. Ejemplo: <code>2024-CI-039, 180</code>. Estos alumnos ven solo un ejercicio por día: el 1 el primer día, el 2 el segundo, y así hasta el 4.</p>
             <textarea id="especialesTxt" rows="4" style="width:100%;max-width:520px;padding:8px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem" placeholder="2024-CI-039, 180"></textarea>
             <div class="config-row" style="margin-top:10px">
               <label>Fecha de inicio:</label><input type="date" id="altFecha">
@@ -430,6 +427,17 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
             </div>
             <button class="btn btn-success btn-sm" onclick="saveEspeciales()">💾 Guardar modo alternativo</button>
             <div id="especialesLista" style="margin-top:12px"></div>
+          </div>
+          <div class="config-section">
+            <h3>⏱️ Duración del examen (modo normal)</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Todos los alumnos que no están en la lista del modo alternativo tienen todos los ejercicios abiertos durante este tiempo. Con 0 minutos el examen se envía al entrar.</p>
+            <div class="config-row">
+              <label>Duración:</label>
+              <input type="range" class="dur-slider" id="durSlider" min="0" max="360" step="5" value="90" oninput="updateDurDisplay()">
+              <span class="dur-display" id="durValue">90</span> <span style="color:var(--muted)">min</span>
+            </div>
+            <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Rango: 0 a 360 min (6 horas)</div>
+            <button class="btn btn-success btn-sm" onclick="saveDefaultDuration()" style="margin-top:10px">💾 Guardar duración</button>
           </div>
           <div class="config-section">
             <h3>📁 Evidencias en Drive</h3>
@@ -446,40 +454,6 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
               <span id="examenEstado" style="font-weight:600">Estado: —</span>
               <button class="btn btn-sm btn-danger" id="btnExamen" onclick="toggleExamen()">Cerrar examen</button>
             </div>
-          </div>
-          <div class="config-section">
-            <h3>📅 Calendario de ejercicios (modo normal)</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Fechas en hora de Ciudad de México. Cada ejercicio se abre en su fecha y queda abierto desde ahí.</p>
-            <div class="config-row">
-              <label>Inicio:</label><input type="date" id="schedStart">
-              <label>Días entre ejercicios:</label><input type="number" id="schedStep" value="1" min="1" style="width:80px">
-              <button class="btn btn-primary btn-sm" onclick="applySchedule()">Aplicar 1 ejercicio por día</button>
-            </div>
-            <div id="schedList"></div>
-            <button class="btn btn-success btn-sm" onclick="saveSchedule()" style="margin-top:10px">💾 Guardar calendario</button>
-          </div>
-          <div class="config-section">
-            <h3>⏱️ Duración del examen (modo normal)</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Configura el tiempo disponible. Con 0 minutos el examen se envía al entrar.</p>
-            <div class="config-row">
-              <label>Duración por defecto:</label>
-              <input type="range" class="dur-slider" id="durSlider" min="0" max="360" step="15" value="90" oninput="updateDurDisplay()">
-              <span class="dur-display" id="durValue">90</span> <span style="color:var(--muted)">min</span>
-            </div>
-            <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Rango: 0 min a 6 horas (360 min)</div>
-            <button class="btn btn-success btn-sm" onclick="saveDefaultDuration()" style="margin-top:10px">💾 Guardar duración</button>
-          </div>
-          <div class="config-section">
-            <h3>👤 Duración individual por alumno (modo normal)</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Para alumnos que necesitan más o menos tiempo total sin cambiar de modo.</p>
-            <div class="config-row">
-              <label>Matrícula del alumno:</label>
-              <input type="text" id="overrideMat" placeholder="2024-CI-039">
-              <label>Minutos:</label>
-              <input type="number" id="overrideMin" min="0" max="360" value="180" style="width:80px">
-              <button class="btn btn-primary btn-sm" onclick="addOverride()">+ Asignar</button>
-            </div>
-            <div id="overridesList" style="margin-top:14px"></div>
           </div>
         </div>
 
@@ -511,8 +485,8 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <summary>Flujo de evaluación</summary>
       <ul>
         <li><strong>Fase 1:</strong> Alumno inicia sesión (Firebase Auth) → se crea su registro "en curso" con la hora de inicio.</li>
-        <li><strong>Modo normal:</strong> el tiempo restante se calcula desde esa hora y la duración vigente.</li>
-        <li><strong>Modo alternativo:</strong> un ejercicio por día, con tiempo propio por ejercicio desde que el alumno lo abre.</li>
+        <li><strong>Modo normal:</strong> todos los ejercicios abiertos durante la duración configurada por el docente.</li>
+        <li><strong>Modo alternativo:</strong> un ejercicio por día desde la fecha de inicio, con tiempo propio por ejercicio desde que el alumno lo abre.</li>
         <li><strong>Fase 2:</strong> Responde y envía → auto-evaluación + guardado en Firestore.</li>
         <li><strong>Fase 3:</strong> El alumno pulsa "Enviar evidencia" → los archivos van a la carpeta de Drive del docente mediante Apps Script, que verifica la sesión de Firebase.</li>
         <li><strong>Fase 4:</strong> Docente revisa, cierra la recepción de evidencias y autoriza.</li>
@@ -625,8 +599,6 @@ let examConfig = window.EXAM_CONFIG || { examId:"demo-exam", collection:"examene
 
 /* Estado de configuración en vivo (por examen) */
 let cfgCache = {}, cfgUnsub = null;
-let scheduleCache = {}, scheduleLoaded = false;
-let overridesCache = {};
 let especialesCache = {};
 let driveAbierto = true;
 let examenCerradoPanel = false;
@@ -786,7 +758,7 @@ function matchesAny(input, accept){
 }
 
 /* ============================================================
-   MODO ALTERNATIVO Y CALENDARIO
+   MODO ALTERNATIVO Y MODO NORMAL
    ============================================================ */
 function todayMX(){
   return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -794,10 +766,10 @@ function todayMX(){
 function matKey(){ return (document.getElementById('studentMatricula').value||'').trim().toUpperCase(); }
 function esAlternativo(){
   const m = matKey();
-  return !!(m && cfgCache.especiales && Object.prototype.hasOwnProperty.call(cfgCache.especiales, m));
+  return !!(m && especialesCache && Object.prototype.hasOwnProperty.call(especialesCache, m));
 }
 function minutosAlt(){
-  return cfgCache.especiales[matKey()] || 120;
+  return especialesCache[matKey()] || 120;
 }
 /* Ventana del día i (0 = primer día). Zona horaria fija de Ciudad de México (UTC-06:00). */
 function ventanaAlt(i){
@@ -813,10 +785,6 @@ function fechaLegible(ms){
 function horaLegible(ms){
   return new Date(ms).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'});
 }
-function isExerciseLocked(ex){
-  const d = cfgCache.calendario && cfgCache.calendario[ex.id];
-  return !!d && todayMX() < d;
-}
 /* Estado de un ejercicio para el alumno actual */
 function estadoEjercicio(ex){
   if(esAlternativo()){
@@ -831,7 +799,7 @@ function estadoEjercicio(ex){
     if(ini && ahora >= limite) return {estado:'cerrado', texto:'⛔ Se agotó el tiempo de este ejercicio.'};
     return {estado:'abierto', restanteMs: Math.min(v.end, limite) - ahora};
   }
-  if(isExerciseLocked(ex)) return {estado:'bloqueado', texto:`🔒 Disponible a partir del ${cfgCache.calendario[ex.id]} (hora de Ciudad de México).`};
+  /* Modo normal: todos los ejercicios abiertos durante la duración configurada */
   return {estado:'abierto'};
 }
 function firmaEstados(){ return EXAM.exercises.map(ex=>estadoEjercicio(ex).estado).join(','); }
@@ -849,6 +817,7 @@ async function registrarInicioEjercicio(exId){
 
 function applyConfig(cfg){
   cfgCache = cfg || {};
+  especialesCache = cfgCache.especiales || {};
   STATE.durationMinutes = effectiveDuration(cfgCache);
   document.getElementById('durDisplay').textContent = STATE.durationMinutes;
   const cerrado = cfgCache.evidenciasAbiertas === false;
@@ -858,8 +827,6 @@ function applyConfig(cfg){
   if(cfgCache.examenCerrado) cerrarPorDocente();
 }
 function effectiveDuration(cfg){
-  const uid = currentUser && currentUser.uid;
-  if (uid && cfg.overrides && cfg.overrides[uid] != null) return cfg.overrides[uid];
   return cfg.defaultDurationMinutes ?? examConfig.defaultDurationMinutes;
 }
 function cerrarPorDocente(){
@@ -1346,29 +1313,48 @@ function loadProfessorData(){
   document.getElementById('archContent').innerHTML=tpl?tpl.innerHTML:'';
 }
 
+function esAltMat(mat){
+  const k=(mat||'').toUpperCase().trim();
+  return !!(k && Object.prototype.hasOwnProperty.call(especialesCache,k));
+}
 function renderStudentsList(){
   const c=document.getElementById('studentsList');
   const f=document.getElementById('filtroEsp')?.value||'todos';
-  const esAlt=(mat)=>{const k=(mat||'').toUpperCase().trim();return !!(k && Object.prototype.hasOwnProperty.call(especialesCache,k));};
   const lista=allStudentExams.filter(ex=>{
     if(f==='todos')return true;
-    return f==='alternativo'? esAlt(ex.matricula) : !esAlt(ex.matricula);
+    return f==='alternativo'? esAltMat(ex.matricula) : !esAltMat(ex.matricula);
   });
   if(!lista.length){c.innerHTML='<p style="color:var(--muted);font-size:.88rem">Sin registros con este filtro.</p>';return}
   const estados={autorizado:['status-auth','Autorizado'],rechazado:['status-rech','Rechazado'],en_progreso:['status-pend','En curso']};
-  let html='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Nombre</th><th>Grupo</th><th>Modo</th><th>Score Auto</th><th>Estado</th><th>Evidencia</th><th>Verif.</th><th>Acciones</th></tr></thead><tbody>';
+  let html='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Nombre</th><th>Grupo</th><th>Modo</th><th>Score Auto</th><th>Estado</th><th>Evidencia</th><th>Acciones</th></tr></thead><tbody>';
   lista.forEach(ex=>{
     const k=(ex.matricula||'').toUpperCase().trim();
-    const modo = esAlt(ex.matricula) ? `<span class="badge-alt">Alternativo · ${especialesCache[k]} min/ej.</span>` : (overridesCache[ex.uid]!=null ? `Normal · ${overridesCache[ex.uid]} min` : 'Normal');
+    const modo = esAltMat(ex.matricula) ? `<span class="badge-alt">Alternativo · ${especialesCache[k]} min/ej.</span>` : 'Normal';
     const evCount=ex.evidencias?ex.evidencias.length:0;
     const [cls,label]=estados[ex.estado]||['status-pend','Pendiente'];
     html+=`<tr><td>${ex.matricula||'—'}</td><td>${ex.nombre||'—'}</td><td>${ex.grupo||'—'}</td>
       <td>${modo}</td>
       <td>${ex.puntajeAuto||0}/100</td><td class="${cls}">${label}</td><td>${evCount}/${examConfig.maxArchivos} arch.</td>
-      <td><button class="btn btn-sm btn-outline" onclick="verifyStudentEvidence('${ex.id}')">🔍 Verificar</button></td>
-      <td><button class="btn btn-sm btn-primary" onclick="reviewStudent('${ex.id}')">Revisar</button> <button class="btn btn-sm btn-success" onclick="authorizeStudent('${ex.id}')">✓</button></td></tr>`;
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-outline" onclick="verifyStudentEvidence('${ex.id}')">🔍 Verificar</button>
+        <button class="btn btn-sm btn-primary" onclick="reviewStudent('${ex.id}')">Revisar</button>
+        <button class="btn btn-sm btn-success" onclick="authorizeStudent('${ex.id}')">✓</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteRecord('${ex.id}')">🗑️</button>
+      </td></tr>`;
   });
   c.innerHTML=html+'</tbody></table>';
+}
+
+/* Eliminar un registro del examen (no borra los archivos ya guardados en Drive) */
+async function deleteRecord(examId){
+  if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
+  const ex=allStudentExams.find(e=>e.id===examId);
+  const nombre=ex?`${ex.nombre||'—'} (${ex.matricula||'—'})`:'este registro';
+  if(!confirm(`¿Eliminar el registro de ${nombre}? El alumno podrá volver a entrar y empezará un intento nuevo. Los archivos ya guardados en Drive no se borran.`)) return;
+  try{
+    await FB.db.collection(examConfig.collection).doc(examId).delete();
+    toast('✓ Registro eliminado','success');
+  }catch(e){ toast('Error al eliminar: '+e.message,'error'); }
 }
 
 function switchProfTab(tab){
@@ -1380,7 +1366,6 @@ function loadExamConfig(){
   if(!FIREBASE_ENABLED)return;
   FB.db.collection("config").doc(examConfig.examId).onSnapshot(doc=>{
     const cfg=doc.exists?doc.data():{};
-    overridesCache=cfg.overrides||{};
     especialesCache=cfg.especiales||{};
     if(cfg.defaultDurationMinutes!=null){
       document.getElementById('durSlider').value=cfg.defaultDurationMinutes;
@@ -1390,8 +1375,6 @@ function loadExamConfig(){
     examenCerradoPanel=cfg.examenCerrado===true;
     renderDriveStatus();
     renderExamenEstado();
-    renderOverrides(overridesCache);
-    if(!scheduleLoaded){scheduleCache=cfg.calendario||{};renderSchedule();scheduleLoaded=true}
     if(!especialesLoaded){
       document.getElementById('especialesTxt').value=Object.entries(especialesCache).map(([m,min])=>`${m}, ${min}`).join('\n');
       if(cfg.altInicio){
@@ -1413,37 +1396,6 @@ async function saveDefaultDuration(){
     toast(`✓ Duración guardada: ${min} min`,'success');
   }catch(e){toast('Error al guardar','error')}
 }
-async function addOverride(){
-  const mat=document.getElementById('overrideMat').value.trim();
-  const min=parseInt(document.getElementById('overrideMin').value);
-  if(!mat||isNaN(min)){toast('Completa matrícula y minutos','error');return}
-  if(!FIREBASE_ENABLED){toast('Modo demo','warning');return}
-  try{
-    const snap=await FB.db.collection("usuarios").where("matricula","==",mat).limit(1).get();
-    if(snap.empty){toast('No se encontró alumno con esa matrícula','error');return}
-    const uid=snap.docs[0].id;
-    await FB.db.collection("config").doc(examConfig.examId).set({overrides:{[uid]:min}},{merge:true});
-    toast(`✓ ${min} min asignados a ${mat}`,'success');
-    document.getElementById('overrideMat').value='';
-  }catch(e){toast('Error','error')}
-}
-function renderOverrides(overrides){
-  const c=document.getElementById('overridesList');
-  const keys=Object.keys(overrides);
-  if(!keys.length){c.innerHTML='<p style="color:var(--muted);font-size:.85rem">Sin overrides.</p>';return}
-  let html='<table class="stud-table"><thead><tr><th>UID</th><th>Minutos</th><th>Acción</th></tr></thead><tbody>';
-  Object.entries(overrides).forEach(([uid,min])=>{html+=`<tr><td style="font-family:monospace;font-size:.78rem">${uid.substring(0,12)}...</td><td>${min}</td><td><button class="btn btn-sm btn-danger" onclick="removeOverride('${uid}')">Eliminar</button></td></tr>`});
-  html+='</tbody></table>';
-  c.innerHTML=html;
-}
-async function removeOverride(uid){
-  if(!FIREBASE_ENABLED)return;
-  try{
-    await FB.db.collection("config").doc(examConfig.examId)
-      .update({[`overrides.${uid}`]: firebase.firestore.FieldValue.delete()});
-    toast('Override eliminado','success');
-  }catch(e){toast('Error al eliminar','error')}
-}
 
 /* MODO ALTERNATIVO (docente) */
 function renderEspecialesLista(){
@@ -1461,7 +1413,7 @@ async function saveEspeciales(){
     const mat=(partes[0]||'').toUpperCase();
     if(!mat) continue;
     const min=parseInt(partes[1]||'120',10);
-    if(min!==120 && min!==180){ toast(`Minutos inválidos para ${mat}: usa 120 o 180`,'error'); return; }
+    if(isNaN(min) || min<1 || min>360){ toast(`Minutos inválidos para ${mat}: usa un valor de 1 a 360`,'error'); return; }
     especiales[mat]=min;
   }
   const fecha=document.getElementById('altFecha').value;
@@ -1470,8 +1422,8 @@ async function saveEspeciales(){
   if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return; }
   try{
     const ref=FB.db.collection("config").doc(examConfig.examId);
-    await ref.set({},{merge:true});                       // asegura que el documento exista
-    await ref.update({especiales, altInicio:{fecha,hora}}); // reemplaza la lista completa
+    await ref.set({},{merge:true});
+    await ref.update({especiales, altInicio:{fecha,hora}});
     toast(`✓ Modo alternativo guardado (${Object.keys(especiales).length} alumno(s))`,'success');
   }catch(e){ toast('Error al guardar: '+e.message,'error'); }
 }
@@ -1524,32 +1476,6 @@ async function toggleDriveReception(){
   }catch(e){ toast('Error: ' + e.message, 'error'); }
 }
 
-/* CALENDARIO (docente, modo normal) */
-function renderSchedule(){
-  document.getElementById('schedList').innerHTML=EXAM.exercises.map(ex=>
-    `<div class="config-row"><label>Ej. ${ex.id}:</label><input type="date" class="sched-input" data-ex="${ex.id}" value="${scheduleCache[ex.id]||''}"></div>`
-  ).join('');
-}
-function applySchedule(){
-  const start=document.getElementById('schedStart').value;
-  const step=parseInt(document.getElementById('schedStep').value)||1;
-  if(!start){toast('Indica la fecha de inicio','error');return}
-  const base=new Date(start+'T12:00:00');
-  EXAM.exercises.forEach((ex,i)=>{
-    const d=new Date(base);d.setDate(d.getDate()+i*step);
-    scheduleCache[ex.id]=d.toISOString().slice(0,10);
-  });
-  renderSchedule();
-}
-async function saveSchedule(){
-  document.querySelectorAll('.sched-input').forEach(inp=>{scheduleCache[inp.dataset.ex]=inp.value});
-  if(!FIREBASE_ENABLED){toast('Modo demo: no se guarda','warning');return}
-  try{
-    await FB.db.collection("config").doc(examConfig.examId).set({calendario:scheduleCache},{merge:true});
-    toast('✓ Calendario guardado','success');
-  }catch(e){toast('Error al guardar el calendario','error')}
-}
-
 function reviewStudent(examId){
   const ex=allStudentExams.find(e=>e.id===examId);
   if(!ex)return;
@@ -1577,11 +1503,16 @@ async function rejectStudent(examId){
 }
 
 /* VERIFICACIÓN DE EVIDENCIA
-   Nota: las evidencias están en Drive. La descarga desde el navegador
-   suele bloquearse por CORS; en ese caso revisa el archivo desde el enlace. */
+   Las evidencias están en Drive. Si el registro no tiene archivos, el alumno
+   no los envió o no llegaron a Drive (el sistema solo guarda el registro cuando
+   Drive confirma la subida). */
 async function verifyStudentEvidence(examId){
   const ex=allStudentExams.find(e=>e.id===examId);
-  if(!ex||!ex.evidencias||!ex.evidencias.length){toast('Sin evidencia para verificar','warning');return}
+  if(!ex){toast('Registro no encontrado','warning');return}
+  if(!ex.evidencias||!ex.evidencias.length){
+    toast('Este alumno no tiene evidencias registradas: no envió archivos o no llegaron a Drive.','warning');
+    return;
+  }
   document.getElementById('resultsModal').innerHTML=`<h2>🔍 Verificación de Evidencia</h2><div class="sub">Alumno: ${ex.nombre||'—'} · Matrícula: ${ex.matricula||'—'}</div><div id="verifyResults"><p style="color:var(--muted)">Verificando ${ex.evidencias.length} archivo(s)...</p></div><div class="results-actions"><button class="btn btn-outline" onclick="closeResults()">Cerrar</button></div>`;
   document.getElementById('resultsOverlay').classList.add('show');
   const container=document.getElementById('verifyResults');
@@ -1721,7 +1652,7 @@ function openReference(){
     </ul>
     <h3 style="color:var(--curvauno);font-size:.92rem;margin:12px 0 6px">Sustitución</h3>
     <p style="font-size:.85rem">Si \\(u=g(x)\\), entonces \\(du=g'(x)\\,dx\\) y \\(\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du\\).</p>
-    <h3 style="color:var(--curvauno);font-size:.92rem;margin:12px 0 6px">Sumas de Riemann</h3>
+    <h3 style="color:var(--curvados);font-size:.92rem;margin:12px 0 6px">Sumas de Riemann</h3>
     <ul style="font-size:.85rem;padding-left:18px;line-height:1.6">
       <li>\\(\\Delta x = \\dfrac{b-a}{n}\\)</li>
       <li>\\(x_i = a + i\\cdot\\Delta x\\)</li>
