@@ -114,9 +114,10 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .blank-input:focus{background:#fff;border-bottom-color:var(--curvauno)}
 .blank-input.correct{border-bottom-color:var(--success);background:rgba(22,160,133,.1);color:var(--success)}
 .blank-input.incorrect{border-bottom-color:var(--danger);background:rgba(192,57,43,.08);color:var(--danger)}
-.match-table{margin-top:10px;display:grid;grid-template-columns:1fr 60px 1fr;gap:6px 8px;align-items:center}
-.match-cell-left,.match-cell-right{padding:8px 12px;background:var(--fondoclaro);border-radius:4px;font-size:.9rem;border-left:3px solid var(--institucional)}
-.match-cell-right{border-left:3px solid var(--curvados)}
+.match-options{list-style:none;display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 4px 0;padding:0;font-size:.92rem}
+.match-options li{background:var(--fondoclaro);border:1px solid var(--lineas);border-radius:6px;padding:4px 10px}
+.match-table{margin-top:10px;display:grid;grid-template-columns:1fr 90px;gap:6px 8px;align-items:center}
+.match-cell-left{padding:8px 12px;background:var(--fondoclaro);border-radius:4px;font-size:.9rem;border-left:3px solid var(--institucional)}
 .match-select{padding:6px 4px;border:1.5px solid var(--institucional);border-radius:4px;font-family:inherit;font-size:.85rem;font-weight:600;color:var(--institucional);background:#fff;cursor:pointer;text-align:center}
 .match-select.correct{border-color:var(--success);background:rgba(22,160,133,.1);color:var(--success)}
 .match-select.incorrect{border-color:var(--danger);background:rgba(192,57,43,.08);color:var(--danger)}
@@ -240,6 +241,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .toast.warning{background:var(--warning)}
 .hidden{display:none!important}
 .pending-badge{display:inline-block;background:var(--warning);color:#fff;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-left:8px}
+.badge-alt{display:inline-block;background:var(--curvauno);color:#fff;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600}
 .arch-info{background:#fff;border-radius:12px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:18px;border-top:3px solid var(--gold)}
 .arch-info h2{font-size:1rem;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .arch-info details{margin-bottom:8px;border-left:2px solid var(--lineas);padding-left:14px}
@@ -256,7 +258,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
   .app-header .container{flex-direction:column;align-items:flex-start}
   .exercise-nav button{min-width:calc(50% - 3px)}
   .exercise{padding:18px 16px}
-  .match-table{grid-template-columns:1fr 50px 1fr;font-size:.82rem}
+  .match-table{grid-template-columns:1fr 70px;font-size:.82rem}
   .results-modal,.prof-modal,.ref-modal{padding:20px 16px}
   .container{padding:14px}
   .stud-table{font-size:.78rem}
@@ -353,7 +355,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           <div>📚 <strong>Docente:</strong> Dr. J. Adrián Cerda R.</div>
           <div>⏱️ <strong>Duración:</strong> <span id="durDisplay">--</span> min</div>
           <div>💯 <strong>Valor:</strong> 100 puntos</div>
-          <div>📝 <strong>Modalidad:</strong> 4 ejercicios · 20 ítems</div>
+          <div>📝 <strong>Modalidad:</strong> <span id="modalidadTxt">4 ejercicios · 20 ítems</span></div>
         </div>
       </section>
 
@@ -372,7 +374,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 
       <section class="evidence-card">
         <h2>📎 Evidencia del Solucionario</h2>
-        <p class="desc">Sube tu procedimiento completo en <strong>PDF</strong> o <strong>fotos de tu cuaderno</strong>. Máximo <strong>4 archivos</strong>.</p>
+        <p class="desc">Sube tu procedimiento completo en <strong>PDF</strong> o <strong>fotos de tu cuaderno</strong>. Máximo <strong>4 archivos</strong> en total. Usa el botón <strong>Enviar evidencia</strong> para mandarlos al docente.</p>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
           <div class="icon">📤</div>
           <div class="text">Arrastra archivos o haz clic para seleccionar</div>
@@ -380,6 +382,10 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
         </div>
         <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.heic">
         <div class="file-list" id="fileList"></div>
+        <div id="evidenceActions" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-success" id="btnSendEvidence" onclick="sendEvidence()">📤 Enviar evidencia al docente</button>
+          <span style="font-size:.82rem;color:var(--muted)">Solo se envían los archivos nuevos.</span>
+        </div>
         <div class="evidence-note hidden" id="driveClosedNote">🔒 La recepción de evidencias está cerrada por el docente.</div>
         <div class="evidence-note">⚠️ La calificación final requiere autorización del Dr. Cerda R.</div>
       </section>
@@ -402,12 +408,12 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
         </div>
 
         <div class="prof-tab-content active" id="ptab-students">
-          <h3 style="margin-bottom:10px;color:var(--institucional)">Estudiantes que han enviado el examen</h3>
+          <h3 style="margin-bottom:10px;color:var(--institucional)">Estudiantes que han entrado al examen</h3>
           <div class="config-row"><label>Mostrar:</label>
             <select id="filtroEsp" onchange="renderStudentsList()">
               <option value="todos">Todos</option>
-              <option value="especial">Con adaptación</option>
-              <option value="regular">Sin adaptación</option>
+              <option value="alternativo">Modo alternativo</option>
+              <option value="normal">Modo normal</option>
             </select>
           </div>
           <div id="studentsList"><p style="color:var(--muted);font-size:.88rem">Cargando... o sin envíos aún.</p></div>
@@ -415,15 +421,34 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 
         <div class="prof-tab-content" id="ptab-config">
           <div class="config-section">
+            <h3>🧩 Modo alternativo (alumnos con adaptaciones)</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Escribe una matrícula por línea, seguida de los minutos por ejercicio (120 o 180), separados por coma. Ejemplo: <code>2024-CI-039, 180</code>. Los alumnos de esta lista ven solo un ejercicio por día: el 1 el primer día, el 2 el segundo, y así hasta el 4.</p>
+            <textarea id="especialesTxt" rows="4" style="width:100%;max-width:520px;padding:8px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem" placeholder="2024-CI-039, 180"></textarea>
+            <div class="config-row" style="margin-top:10px">
+              <label>Fecha de inicio:</label><input type="date" id="altFecha">
+              <label>Hora de inicio:</label><input type="time" id="altHora" value="09:00">
+            </div>
+            <button class="btn btn-success btn-sm" onclick="saveEspeciales()">💾 Guardar modo alternativo</button>
+            <div id="especialesLista" style="margin-top:12px"></div>
+          </div>
+          <div class="config-section">
             <h3>📁 Evidencias en Drive</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Cada alumno puede subir hasta 4 archivos. Al terminar el examen, cierra la recepción para que ya no se acepten archivos.</p>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Cada alumno puede enviar hasta 4 archivos. Al terminar el examen, cierra la recepción para que ya no se acepten archivos.</p>
             <div class="config-row">
               <span id="driveStatus" style="font-weight:600">Estado: —</span>
               <button class="btn btn-sm btn-danger" id="btnDriveToggle" onclick="toggleDriveReception()">Cerrar recepción de evidencias</button>
             </div>
           </div>
           <div class="config-section">
-            <h3>📅 Calendario de ejercicios</h3>
+            <h3>🔒 Cerrar examen</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Al cerrar, los alumnos que no hayan enviado su examen se envían automáticamente con lo que tengan contestado.</p>
+            <div class="config-row">
+              <span id="examenEstado" style="font-weight:600">Estado: —</span>
+              <button class="btn btn-sm btn-danger" id="btnExamen" onclick="toggleExamen()">Cerrar examen</button>
+            </div>
+          </div>
+          <div class="config-section">
+            <h3>📅 Calendario de ejercicios (modo normal)</h3>
             <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Fechas en hora de Ciudad de México. Cada ejercicio se abre en su fecha y queda abierto desde ahí.</p>
             <div class="config-row">
               <label>Inicio:</label><input type="date" id="schedStart">
@@ -434,24 +459,24 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
             <button class="btn btn-success btn-sm" onclick="saveSchedule()" style="margin-top:10px">💾 Guardar calendario</button>
           </div>
           <div class="config-section">
-            <h3>⏱️ Duración del examen</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Configura el tiempo disponible. Para alumnos con capacidades distintas, puedes asignar duraciones individuales.</p>
+            <h3>⏱️ Duración del examen (modo normal)</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Configura el tiempo disponible. Con 0 minutos el examen se envía al entrar.</p>
             <div class="config-row">
               <label>Duración por defecto:</label>
-              <input type="range" class="dur-slider" id="durSlider" min="60" max="360" step="15" value="90" oninput="updateDurDisplay()">
+              <input type="range" class="dur-slider" id="durSlider" min="0" max="360" step="15" value="90" oninput="updateDurDisplay()">
               <span class="dur-display" id="durValue">90</span> <span style="color:var(--muted)">min</span>
             </div>
-            <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Rango: 1 hora (60 min) a 6 horas (360 min)</div>
+            <div style="font-size:.82rem;color:var(--muted);margin-top:6px">Rango: 0 min a 6 horas (360 min)</div>
             <button class="btn btn-success btn-sm" onclick="saveDefaultDuration()" style="margin-top:10px">💾 Guardar duración</button>
           </div>
           <div class="config-section">
-            <h3>👤 Duración individual por alumno</h3>
-            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Para alumnos con adaptaciones (BAP, discapacidad, etc.)</p>
+            <h3>👤 Duración individual por alumno (modo normal)</h3>
+            <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Para alumnos que necesitan más o menos tiempo total sin cambiar de modo.</p>
             <div class="config-row">
               <label>Matrícula del alumno:</label>
               <input type="text" id="overrideMat" placeholder="2024-CI-039">
               <label>Minutos:</label>
-              <input type="number" id="overrideMin" min="60" max="360" value="180" style="width:80px">
+              <input type="number" id="overrideMin" min="0" max="360" value="180" style="width:80px">
               <button class="btn btn-primary btn-sm" onclick="addOverride()">+ Asignar</button>
             </div>
             <div id="overridesList" style="margin-top:14px"></div>
@@ -485,9 +510,11 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
     <details open>
       <summary>Flujo de evaluación</summary>
       <ul>
-        <li><strong>Fase 1:</strong> Alumno inicia sesión (Firebase Auth) → se crea su registro "en curso" con la hora de inicio; el tiempo restante se calcula desde esa hora y la duración vigente.</li>
+        <li><strong>Fase 1:</strong> Alumno inicia sesión (Firebase Auth) → se crea su registro "en curso" con la hora de inicio.</li>
+        <li><strong>Modo normal:</strong> el tiempo restante se calcula desde esa hora y la duración vigente.</li>
+        <li><strong>Modo alternativo:</strong> un ejercicio por día, con tiempo propio por ejercicio desde que el alumno lo abre.</li>
         <li><strong>Fase 2:</strong> Responde y envía → auto-evaluación + guardado en Firestore.</li>
-        <li><strong>Fase 3:</strong> Sube evidencia (máx. 4 archivos) a la carpeta de Drive del docente mediante Apps Script, que verifica la sesión de Firebase.</li>
+        <li><strong>Fase 3:</strong> El alumno pulsa "Enviar evidencia" → los archivos van a la carpeta de Drive del docente mediante Apps Script, que verifica la sesión de Firebase.</li>
         <li><strong>Fase 4:</strong> Docente revisa, cierra la recepción de evidencias y autoriza.</li>
       </ul>
     </details>
@@ -527,8 +554,9 @@ window.EXAM_CONFIG = {
   dominioAlumnos:           "@uniitags.edu.mx",
   driveEndpoint:            "https://script.google.com/macros/s/AKfycbyFbNGUyrP2V0noWfydtsRcc-Wb13O1F1E3gZVGMTuK6fVIJ49pYtnMrGRSArCAS7pr7w/exec",
   maxArchivos:              4,
+  pdfRequiereAutorizacion:  false,                      // true = el PDF se libera solo tras autorizar
   defaultDurationMinutes:   90,
-  minDurationMinutes:       60,
+  minDurationMinutes:       0,
   maxDurationMinutes:       360
 };
 </script>
@@ -545,7 +573,7 @@ const EXAM = {
       items:[
         {id:"1.1",type:"mc",pts:5,label:"1.1 (Opción múltiple)",prompt:"La primitiva de \\(\\displaystyle\\int 8x^3\\,dx\\) es:",options:["\\(8x^4+C\\)","\\(2x^4+C\\)","\\(24x^2+C\\)","\\(\\dfrac{8x^4}{3}+C\\)"],answer:1,explanation:"\\(\\int 8x^3\\,dx=8\\cdot\\dfrac{x^4}{4}+C=2x^4+C\\)."},
         {id:"1.2",type:"mc",pts:5,label:"1.2 (Opción múltiple)",prompt:"Al integrar \\(\\displaystyle\\int -9x^2\\,dx\\) se obtiene:",options:["\\(-3x^3+C\\)","\\(-9x^3+C\\)","\\(-18x+C\\)","\\(-\\dfrac{9x^3}{3}+C\\)"],answer:0,explanation:"\\(\\int -9x^2\\,dx=-3x^3+C\\)."},
-        {id:"1.3",type:"fb",pts:5,label:"1.3 (Completar palabras)",prompt:"Para integrar \\(\\displaystyle\\int \\frac{6}{x^3}\\,dx\\) se reescribe como \\(\\displaystyle\\int 6x^{n}\\,dx\\). El exponente \\(n=\\) [blank:exp]. El resultado es [blank:res] \\(+C\\).",blanks:[{key:"exp",placeholder:"exponente",accept:["-3","- 3"]},{key:"res",placeholder:"resultado",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3 x^{-2}","-3/x^2","\\frac{-3}{x^2}","\\dfrac{-3}{x^2}"]}],explanation:"\\(\\dfrac{6}{x^3}=6x^{-3}\\). \\(\\int 6x^{-3}\\,dx=-3x^{-2}+C\\)."},
+        {id:"1.3",type:"fb",pts:5,label:"1.3 (Completar palabras)",prompt:"Para integrar \\(\\displaystyle\\int \\frac{6}{x^3}\\,dx\\) se reescribe como \\(\\displaystyle\\int 6x^{n}\\,dx\\). El exponente \\(n=\\) [blank:exp]. El resultado es [blank:res] \\(+C\\).",blanks:[{key:"exp",label:"(a)",placeholder:"exponente",accept:["-3","- 3"]},{key:"res",label:"(b)",placeholder:"resultado",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2","\\frac{-3}{x^2}","\\dfrac{-3}{x^2}"]}],explanation:"\\(\\dfrac{6}{x^3}=6x^{-3}\\). \\(\\int 6x^{-3}\\,dx=-3x^{-2}+C\\)."},
         {id:"1.4",type:"tf",pts:5,label:"1.4 (Falso/Verdadero)",prompt:"\\(\\displaystyle\\int 4\\sqrt[3]{x}\\,dx = 3x^{4/3}+C\\).",answer:true,explanation:"\\(\\sqrt[3]{x}=x^{1/3}\\). \\(4\\cdot\\dfrac{3}{4}x^{4/3}=3x^{4/3}+C\\)."},
         {id:"1.5",type:"fs",pts:5,label:"1.5 (Encuentra el paso que falta)",prompt:"Completa:",displayMath:"\\int \\left(8x^3-9x^2+6x^{-3}-4x^{1/3}\\right)dx = 2x^4-3x^3+[blank]-3x^{4/3}+C.",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2"],explanation:"\\(\\int 6x^{-3}\\,dx=-3x^{-2}\\)."}
       ]
@@ -555,10 +583,10 @@ const EXAM = {
       intro:"Sea \\(f(x)=x^2+1\\) en \\([0,2]\\) con \\(n=4\\) subintervalos.", viz:"riemann",
       items:[
         {id:"2.1",type:"mc",pts:5,label:"2.1",prompt:"La amplitud \\(\\Delta x\\) es:",options:["\\(0.25\\)","\\(0.5\\)","\\(1\\)","\\(2\\)"],answer:1,explanation:"\\(\\Delta x=\\dfrac{2-0}{4}=0.5\\)."},
-        {id:"2.2",type:"ord",pts:5,label:"2.2 (Ordenar)",prompt:"Ordena los pasos para la suma de Riemann (1-4):",steps:["Evaluar \\(f\\) en cada extremo derecho.","Multiplicar cada altura por \\(\\Delta x\\) y sumar.","Calcular \\(\\Delta x=\\dfrac{b-a}{n}\\).","Determinar los extremos derechos \\(x_i\\)."],answer:[3,4,1,2],explanation:"3→4→1→2."},
+        {id:"2.2",type:"ord",pts:5,label:"2.2 (Ordenar)",prompt:"Ordena los pasos para la suma de Riemann (1-4):",steps:["Evaluar \\(f\\) en cada extremo derecho.","Multiplicar cada altura por \\(\\Delta x\\) y sumar.","Calcular \\(\\Delta x=\\dfrac{b-a}{n}\\).","Determinar los extremos derechos \\(x_i\\)."],answer:[3,4,1,2],explanation:"Orden: 1) calcular Δx; 2) determinar los extremos x_i; 3) evaluar f en cada extremo; 4) multiplicar por Δx y sumar."},
         {id:"2.3",type:"mc",pts:5,label:"2.3",prompt:"Los extremos derechos son:",options:["\\(0.5,1,1.5,2\\)","\\(0,0.5,1,1.5\\)","\\(0.25,0.75,1.25,1.75\\)","\\(1,2,3,4\\)"],answer:0,explanation:"\\(x_i=0+i\\cdot0.5\\)."},
-        {id:"2.4",type:"mat",pts:5,label:"2.4 (Emparejamiento)",prompt:"Empareja cada \\(x_i\\) con \\(f(x_i)\\):",left:[{key:"x1",label:"\\(x_1=0.5\\)"},{key:"x2",label:"\\(x_2=1.0\\)"},{key:"x3",label:"\\(x_3=1.5\\)"},{key:"x4",label:"\\(x_4=2.0\\)"}],right:[{key:"a",label:"\\(5\\)"},{key:"b",label:"\\(1.25\\)"},{key:"c",label:"\\(2\\)"},{key:"d",label:"\\(3.25\\)"}],answer:{x1:"b",x2:"c",x3:"d",x4:"a"},explanation:"\\(f(0.5)=1.25\\), etc."},
-        {id:"2.5",type:"tf",pts:5,label:"2.5",prompt:"La suma \\(6.75\\) sobreestima el valor exacto de la integral.",answer:true,explanation:"\\(S_4\\approx5.75 > 4.67\\) (valor exacto)."}
+        {id:"2.4",type:"mat",pts:5,label:"2.4 (Emparejamiento)",prompt:"Empareja cada \\(x_i\\) con \\(f(x_i)\\):",left:[{key:"x1",label:"\\(x_1=0.5\\)"},{key:"x2",label:"\\(x_2=1.0\\)"},{key:"x3",label:"\\(x_3=1.5\\)"},{key:"x4",label:"\\(x_4=2.0\\)"}],right:[{key:"a",label:"\\(5\\)"},{key:"b",label:"\\(1.25\\)"},{key:"c",label:"\\(2\\)"},{key:"d",label:"\\(3.25\\)"}],answer:{x1:"b",x2:"c",x3:"d",x4:"a"},explanation:"\\(f(0.5)=1.25\\), \\(f(1)=2\\), \\(f(1.5)=3.25\\), \\(f(2)=5\\)."},
+        {id:"2.5",type:"tf",pts:5,label:"2.5",prompt:"La suma \\(5.75\\) sobreestima el valor exacto de la integral.",answer:true,explanation:"\\(S_4=5.75 > \\dfrac{14}{3}\\approx4.67\\) (valor exacto)."}
       ]
     },
     {
@@ -566,10 +594,10 @@ const EXAM = {
       intro:"Sea \\(\\displaystyle\\int x^2\\sqrt{x^3+7}\\,dx\\).",
       items:[
         {id:"3.1",type:"mc",pts:5,label:"3.1",prompt:"La sustitución adecuada es:",options:["\\(u=x^2\\)","\\(u=\\sqrt{x^3+7}\\)","\\(u=x^3+7\\)","\\(u=x^3\\)"],answer:2,explanation:"\\(u=x^3+7\\) → \\(du=3x^2\\,dx\\)."},
-        {id:"3.2",type:"fb",pts:5,label:"3.2",prompt:"Si \\(u=x^3+7\\), entonces \\(du=\\) [blank:du] \\(\\,dx\\). Por tanto \\(x^2\\,dx=\\) [blank:xdx].",blanks:[{key:"du",placeholder:"derivada",accept:["3x^2","3x²","3 x^2"]},{key:"xdx",placeholder:"du",accept:["\\frac{du}{3}","\\dfrac{du}{3}","du/3","\\frac{1}{3}du","\\dfrac{1}{3}du"]}],explanation:"\\(du=3x^2\\,dx\\), \\(x^2\\,dx=\\dfrac{du}{3}\\)."},
-        {id:"3.3",type:"ord",pts:5,label:"3.3 (Ordenar)",prompt:"Ordena los pasos (1-4):",steps:["Integrar en \\(u\\): \\(\\dfrac{2}{3}u^{3/2}+C\\).","Identificar \\(u\\) y calcular \\(du\\).","Sustituir \\(u=x^3+7\\) en el resultado.","Reescribir la integral en términos de \\(u\\)."],answer:[2,4,1,3],explanation:"2→4→1→3."},
-        {id:"3.4",type:"fs",pts:5,label:"3.4",prompt:"Completa:",displayMath:"\\int x^2\\sqrt{x^3+7}\\,dx = \\frac{1}{3}\\int u^{1/2}\\,du = [blank]+C.",accept:["\\frac{2}{9}u^{3/2}","\\dfrac{2}{9}u^{3/2}","2/9 u^{3/2}","2u^{3/2}/9","(2/9)u^{3/2}"],explanation:"\\(\\dfrac{1}{3}\\cdot\\dfrac{2}{3}u^{3/2}=\\dfrac{2}{9}u^{3/2}\\)."},
-        {id:"3.5",type:"tf",pts:5,label:"3.5",prompt:"El resultado es \\(\\dfrac{2}{9}(x^3+7)^{3/2}+C\\).",answer:true,explanation:"Sustituyendo \\(u=x^3+7\\)."}
+        {id:"3.2",type:"fb",pts:5,label:"3.2",prompt:"Si \\(u=x^3+7\\), entonces \\(du=\\) [blank:du] \\(\\,dx\\). Por tanto \\(x^2\\,dx=\\) [blank:xdx].",blanks:[{key:"du",label:"(a)",placeholder:"derivada",accept:["3x^2","3x²","3 x^2"]},{key:"xdx",label:"(b)",placeholder:"du",accept:["\\frac{du}{3}","\\dfrac{du}{3}","du/3","\\frac{1}{3}du","\\dfrac{1}{3}du"]}],explanation:"\\(du=3x^2\\,dx\\), \\(x^2\\,dx=\\dfrac{du}{3}\\)."},
+        {id:"3.3",type:"ord",pts:5,label:"3.3 (Ordenar)",prompt:"Ordena los pasos (1-4):",steps:["Integrar en \\(u\\): \\(\\dfrac{2}{3}u^{3/2}+C\\).","Identificar \\(u\\) y calcular \\(du\\).","Sustituir \\(u=x^3+7\\) en el resultado.","Reescribir la integral en términos de \\(u\\)."],answer:[3,1,4,2],explanation:"Orden: 1) identificar u y calcular du; 2) reescribir la integral en u; 3) integrar en u; 4) sustituir u = x³ + 7."},
+        {id:"3.4",type:"fs",pts:5,label:"3.4",prompt:"Completa:",displayMath:"\\int x^2\\sqrt{x^3+7}\\,dx = \\frac{1}{3}\\int u^{1/2}\\,du = [blank]+C.",accept:["\\frac{2}{9}u^{3/2}","\\dfrac{2}{9}u^{3/2}","2/9 u^{3/2}","2u^{3/2}/9","(2/9)u^{3/2}","(2/9)u^(3/2)","2/9u^(3/2)","\\frac{2}{9}u^{\\frac{3}{2}}"],explanation:"\\(\\dfrac{1}{3}\\cdot\\dfrac{2}{3}u^{3/2}=\\dfrac{2}{9}u^{3/2}\\)."},
+        {id:"3.5",type:"tf",pts:5,label:"3.5",prompt:"El resultado es \\(\\dfrac{2}{9}(x^3+7)^{3/2}+C\\).",answer:true,explanation:"Verificación: \\(\\dfrac{d}{dx}\\left[\\dfrac{2}{9}(x^3+7)^{3/2}\\right]=x^2\\sqrt{x^3+7}\\). Es verdadero."}
       ]
     },
     {
@@ -578,9 +606,9 @@ const EXAM = {
       items:[
         {id:"4.1",type:"mc",pts:5,label:"4.1",prompt:"Puntos de intersección:",options:["\\(x=-1\\) y \\(x=2\\)","\\(x=0\\) y \\(x=2\\)","\\(x=-2\\) y \\(x=1\\)","\\(x=-1\\) y \\(x=1\\)"],answer:0,explanation:"\\(x+2=x^2\\) → \\(x=-1,2\\)."},
         {id:"4.2",type:"tf",pts:5,label:"4.2",prompt:"En \\([-1,2]\\), \\(y=x+2\\) está por encima de \\(y=x^2\\).",answer:true,explanation:"\\(x+2\\ge x^2\\) en el intervalo."},
-        {id:"4.3",type:"fb",pts:5,label:"4.3",prompt:"\\(A=\\displaystyle\\int_{a}^{b}f(x)\\,dx\\). \\(a=\\) [blank:a]. \\(b=\\) [blank:b]. \\(f(x)=\\) [blank:f].",blanks:[{key:"a",placeholder:"a",accept:["-1","- 1"]},{key:"b",placeholder:"b",accept:["2"]},{key:"f",placeholder:"f(x)",accept:["x+2-x^2","x+2 - x^2","(x+2-x^2)","(x+2)-x^2"]}],explanation:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)."},
+        {id:"4.3",type:"fb",pts:5,label:"4.3",prompt:"\\(A=\\displaystyle\\int_{a}^{b}f(x)\\,dx\\). \\(a=\\) [blank:a]. \\(b=\\) [blank:b]. \\(f(x)=\\) [blank:f].",blanks:[{key:"a",label:"(a)",placeholder:"a",accept:["-1","- 1"]},{key:"b",label:"(b)",placeholder:"b",accept:["2"]},{key:"f",label:"(c)",placeholder:"f(x)",accept:["x+2-x^2","x+2 - x^2","(x+2-x^2)","(x+2)-x^2"]}],explanation:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)."},
         {id:"4.4",type:"fs",pts:5,label:"4.4",prompt:"Completa:",displayMath:"A=\\left[\\frac{x^2}{2}+2x-\\frac{x^3}{3}\\right]_{-1}^{2} = [blank]\\ \\text{u}^2.",accept:["\\frac{9}{2}","\\dfrac{9}{2}","9/2","4.5"],explanation:"\\(A=\\dfrac{9}{2}\\)."},
-        {id:"4.5",type:"mat",pts:5,label:"4.5 (Emparejamiento)",prompt:"Empareja paso con descripción:",left:[{key:"s1",label:"Igualar \\(x+2=x^2\\)"},{key:"s2",label:"\\(x+2\\ge x^2\\) en \\([-1,2]\\)"},{key:"s3",label:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)"},{key:"s4",label:"\\(\\dfrac{9}{2}\\)"}],right:[{key:"a",label:"Plantear la integral"},{key:"b",label:"Evaluar el área"},{key:"c",label:"Hallar intersecciones"},{key:"d",label:"Determinar curva superior"}],answer:{s1:"c",s2:"d",s3:"a",s4:"b"},explanation:"c→intersecciones, d→curva sup, a→integral, b→área."}
+        {id:"4.5",type:"mat",pts:5,label:"4.5 (Emparejamiento)",prompt:"Empareja cada paso con su descripción:",left:[{key:"s1",label:"Igualar \\(x+2=x^2\\)"},{key:"s2",label:"\\(x+2\\ge x^2\\) en \\([-1,2]\\)"},{key:"s3",label:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)"},{key:"s4",label:"\\(\\dfrac{9}{2}\\)"}],right:[{key:"a",label:"Plantear la integral"},{key:"b",label:"Evaluar el área"},{key:"c",label:"Hallar intersecciones"},{key:"d",label:"Determinar curva superior"}],answer:{s1:"c",s2:"d",s3:"a",s4:"b"},explanation:"c→intersecciones, d→curva superior, a→integral, b→área."}
       ]
     }
   ]
@@ -593,13 +621,16 @@ let FB = null;
 let FIREBASE_ENABLED = false;
 let currentUser = null;
 let isProfessor = false;
-let examConfig = window.EXAM_CONFIG || { examId:"demo-exam", collection:"examenes_calculo", subject:"Cálculo Integral", claveAlumnos:"demo", dominioAlumnos:"@uniitags.edu.mx", maxArchivos:4, defaultDurationMinutes:90, minDurationMinutes:60, maxDurationMinutes:360 };
+let examConfig = window.EXAM_CONFIG || { examId:"demo-exam", collection:"examenes_calculo", subject:"Cálculo Integral", claveAlumnos:"demo", dominioAlumnos:"@uniitags.edu.mx", maxArchivos:4, pdfRequiereAutorizacion:false, defaultDurationMinutes:90, minDurationMinutes:0, maxDurationMinutes:360 };
 
-/* Estado de configuración en vivo, calendario y adaptaciones (por examen) */
+/* Estado de configuración en vivo (por examen) */
 let cfgCache = {}, cfgUnsub = null;
 let scheduleCache = {}, scheduleLoaded = false;
 let overridesCache = {};
+let especialesCache = {};
 let driveAbierto = true;
+let examenCerradoPanel = false;
+let especialesLoaded = false;
 
 function initFirebase(){
   if (typeof window.FIREBASE_CONFIG !== 'undefined' && window.FIREBASE_CONFIG.apiKey && !window.FIREBASE_CONFIG.apiKey.includes('REEMPLAZAR')){
@@ -719,37 +750,122 @@ const STATE = {
   timeRemaining:90*60, timerInterval:null,
   submitted:false, score:null, authorized:false, profOverride:{},
   examDocId:null, durationMinutes:90,
-  startedAt:null,   // ms epoch del inicio del intento (guardado en Firestore)
-  lockState:null    // estado de bloqueo de ejercicios por calendario
+  startedAt:null,          // ms epoch del inicio del intento (modo normal)
+  ejerciciosInicio:{},     // modo alternativo: ms epoch en que el alumno abrió cada ejercicio
+  lockState:null,          // firma de estados de ejercicios (para re-render)
+  enviadasPrevias:0        // evidencias ya enviadas antes de esta sesión
 };
 
-function norm(s){if(s==null)return"";return String(s).toLowerCase().replace(/\s+/g,'').replace(/[.,;:!?'"]/g,'').replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u').trim()}
-function matchesAny(input,accept){if(!accept||!accept.length)return false;const n=norm(input);return accept.some(a=>norm(a)===n)}
+/* ============================================================
+   COMPARACIÓN DE RESPUESTAS
+   Normaliza notación: \frac{a}{b} → (a)/(b), superíndices (x²) → x^2,
+   quita llaves, paréntesis y espacios. Si ambas son números o fracciones
+   numéricas, compara su valor.
+   ============================================================ */
+const SUP_MAP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+function normMath(s){
+  if(s==null) return "";
+  let t = String(s);
+  t = t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)");
+  t = t.replace(/([A-Za-z0-9\)])([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g, (m,b,sup)=> b + "^" + Array.from(sup).map(c=>SUP_MAP[c]).join(''));
+  t = t.replace(/−/g,'-').replace(/[·*×]/g,'').replace(/\\(left|right)/g,'');
+  t = t.replace(/[\\{}()\[\]\s$]/g,'');
+  return t.toLowerCase()
+    .replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u');
+}
+function numVal(s){
+  const t = normMath(s).replace(/\^/g,'');
+  const m = t.match(/^(-?\d+(?:\.\d+)?)(?:\/(-?\d+(?:\.\d+)?))?$/);
+  if(!m) return null;
+  return m[2] ? parseFloat(m[1]) / parseFloat(m[2]) : parseFloat(m[1]);
+}
+function matchesAny(input, accept){
+  if(!accept || !accept.length || input==null) return false;
+  const n = normMath(input), nv = numVal(input);
+  return accept.some(a => normMath(a) === n || (nv !== null && numVal(a) === nv));
+}
 
 /* ============================================================
-   CALENDARIO Y DURACIÓN (en vivo)
+   MODO ALTERNATIVO Y CALENDARIO
    ============================================================ */
 function todayMX(){
   return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function matKey(){ return (document.getElementById('studentMatricula').value||'').trim().toUpperCase(); }
+function esAlternativo(){
+  const m = matKey();
+  return !!(m && cfgCache.especiales && Object.prototype.hasOwnProperty.call(cfgCache.especiales, m));
+}
+function minutosAlt(){
+  return cfgCache.especiales[matKey()] || 120;
+}
+/* Ventana del día i (0 = primer día). Zona horaria fija de Ciudad de México (UTC-06:00). */
+function ventanaAlt(i){
+  const ini = cfgCache.altInicio;
+  if(!ini || !ini.fecha) return null;
+  const hora = ini.hora || '09:00';
+  const start = new Date(`${ini.fecha}T${hora}:00-06:00`).getTime() + i*86400000;
+  return { start, end: start + 86400000 };
+}
+function fechaLegible(ms){
+  return new Date(ms).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',weekday:'long',day:'numeric',month:'long'});
+}
+function horaLegible(ms){
+  return new Date(ms).toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit'});
 }
 function isExerciseLocked(ex){
   const d = cfgCache.calendario && cfgCache.calendario[ex.id];
   return !!d && todayMX() < d;
 }
-function lockKey(){ return EXAM.exercises.map(ex => isExerciseLocked(ex) ? '1' : '0').join(''); }
-
-function effectiveDuration(cfg){
-  const uid = currentUser && currentUser.uid;
-  if (uid && cfg.overrides && cfg.overrides[uid]) return cfg.overrides[uid];
-  return cfg.defaultDurationMinutes || examConfig.defaultDurationMinutes;
+/* Estado de un ejercicio para el alumno actual */
+function estadoEjercicio(ex){
+  if(esAlternativo()){
+    const v = ventanaAlt(ex.id - 1);
+    if(!v) return {estado:'bloqueado', texto:'🔒 El docente aún no define la fecha de inicio.'};
+    const ahora = Date.now();
+    if(ahora < v.start) return {estado:'bloqueado', texto:`🔒 Este ejercicio se habilita el ${fechaLegible(v.start)} a las ${horaLegible(v.start)}.`};
+    if(ahora >= v.end) return {estado:'cerrado', texto:'⛔ El periodo de este ejercicio terminó.'};
+    const limiteMs = minutosAlt()*60000;
+    const ini = STATE.ejerciciosInicio[ex.id];
+    const limite = (ini || ahora) + limiteMs;
+    if(ini && ahora >= limite) return {estado:'cerrado', texto:'⛔ Se agotó el tiempo de este ejercicio.'};
+    return {estado:'abierto', restanteMs: Math.min(v.end, limite) - ahora};
+  }
+  if(isExerciseLocked(ex)) return {estado:'bloqueado', texto:`🔒 Disponible a partir del ${cfgCache.calendario[ex.id]} (hora de Ciudad de México).`};
+  return {estado:'abierto'};
 }
+function firmaEstados(){ return EXAM.exercises.map(ex=>estadoEjercicio(ex).estado).join(','); }
+
+async function registrarInicioEjercicio(exId){
+  const ahora = Date.now();
+  STATE.ejerciciosInicio[exId] = ahora;
+  if(FIREBASE_ENABLED && STATE.examDocId){
+    try{
+      await FB.db.collection(examConfig.collection).doc(STATE.examDocId)
+        .update({[`ejerciciosInicio.${exId}`]: ahora});
+    }catch(e){ console.error(e); }
+  }
+}
+
 function applyConfig(cfg){
   cfgCache = cfg || {};
   STATE.durationMinutes = effectiveDuration(cfgCache);
   document.getElementById('durDisplay').textContent = STATE.durationMinutes;
   const cerrado = cfgCache.evidenciasAbiertas === false;
   document.getElementById('dropzone').classList.toggle('hidden', cerrado);
+  document.getElementById('evidenceActions').classList.toggle('hidden', cerrado);
   document.getElementById('driveClosedNote').classList.toggle('hidden', !cerrado);
+  if(cfgCache.examenCerrado) cerrarPorDocente();
+}
+function effectiveDuration(cfg){
+  const uid = currentUser && currentUser.uid;
+  if (uid && cfg.overrides && cfg.overrides[uid] != null) return cfg.overrides[uid];
+  return cfg.defaultDurationMinutes ?? examConfig.defaultDurationMinutes;
+}
+function cerrarPorDocente(){
+  if(STATE.submitted || !STATE.examDocId) return;
+  toast('El docente cerró el examen. Tu examen se envía ahora.','warning');
+  submitExam(true);
 }
 
 /* ============================================================
@@ -777,11 +893,10 @@ async function initStudentExam(){
   }
   document.getElementById('examDate').valueAsDate = new Date();
   setupFileUpload();
-  renderFileList();
 
   if (!(FIREBASE_ENABLED && currentUser)){
     STATE.startedAt = Date.now();
-    renderNav(); renderExercises(); startTimer(); return;
+    renderNav(); renderExercises(); renderFileList(); startTimer(); return;
   }
 
   const existing = await FB.db.collection(examConfig.collection)
@@ -794,6 +909,8 @@ async function initStudentExam(){
     STATE.submitted = data.estado !== "en_progreso";
     STATE.authorized = data.estado === "autorizado";
     STATE.startedAt = data.inicioEn ? data.inicioEn.toMillis() : Date.now();
+    STATE.ejerciciosInicio = data.ejerciciosInicio || {};
+    STATE.enviadasPrevias = (data.evidencias || []).length;
     submitted = STATE.submitted;
   } else {
     const ref = await FB.db.collection(examConfig.collection).add({
@@ -808,8 +925,12 @@ async function initStudentExam(){
     });
     STATE.examDocId = ref.id;
     STATE.startedAt = Date.now();
+    STATE.ejerciciosInicio = {};
+    STATE.enviadasPrevias = 0;
   }
-  renderNav(); renderExercises();
+  document.getElementById('modalidadTxt').textContent = esAlternativo()
+    ? '4 ejercicios · un ejercicio por día' : '4 ejercicios · 20 ítems';
+  renderNav(); renderExercises(); renderFileList();
   if (submitted){
     STATE.score = evaluateExam();
     document.getElementById('submitBtn').disabled = true;
@@ -818,6 +939,7 @@ async function initStudentExam(){
     return;
   }
   startTimer();
+  if(cfgCache.examenCerrado) cerrarPorDocente();
 }
 
 function listenAuthorization(){
@@ -838,9 +960,10 @@ function renderNav(){
     const btn=document.createElement('button');
     btn.className=i===STATE.currentExercise?'active':'';
     const answered=ex.items.filter(it=>isAnswered(it)).length;
-    const locked=isExerciseLocked(ex);
-    btn.disabled=locked;
-    btn.innerHTML=`<span class="nav-num">${i+1}</span><span>${locked?'🔒 ':''}Ej. ${i+1}</span><span class="nav-status">${answered}/${ex.items.length}</span>`;
+    const est=estadoEjercicio(ex);
+    btn.disabled=est.estado!=='abierto';
+    const icono = est.estado==='bloqueado' ? '🔒 ' : (est.estado==='cerrado' ? '⛔ ' : '');
+    btn.innerHTML=`<span class="nav-num">${i+1}</span><span>${icono}Ej. ${i+1}</span><span class="nav-status">${answered}/${ex.items.length}</span>`;
     btn.onclick=()=>{STATE.currentExercise=i;renderExercises();renderNav()};
     nav.appendChild(btn);
   });
@@ -852,11 +975,12 @@ function updateProgress(){const total=EXAM.exercises.reduce((s,e)=>s+e.items.len
 function renderExercises(){
   const c=document.getElementById('exercisesContainer'); c.innerHTML='';
   EXAM.exercises.forEach((ex,idx)=>{
-    if(isExerciseLocked(ex)){
+    const est=estadoEjercicio(ex);
+    if(est.estado!=='abierto'){
       const s=document.createElement('section');
       s.className='exercise'+(idx===STATE.currentExercise?'':' hidden');
       s.innerHTML=`<div class="exercise-header"><h2>${ex.title}</h2><span class="points">${ex.points} pts</span></div>
-        <div class="exercise-intro">🔒 Disponible a partir del <strong>${cfgCache.calendario[ex.id]}</strong> (hora de Ciudad de México).</div>`;
+        <div class="exercise-intro">${est.texto}</div>`;
       c.appendChild(s); return;
     }
     const sec=document.createElement('section');
@@ -886,10 +1010,31 @@ function renderItem(item){
 function renderMC(item){return `<div class="options" data-id="${item.id}">${item.options.map((opt,i)=>`<label class="option ${STATE.answers[item.id]===i?'selected':''}" data-i="${i}"><input type="radio" name="mc-${item.id}" value="${i}" ${STATE.answers[item.id]===i?'checked':''}><span class="letter">${String.fromCharCode(97+i)})</span><span class="text">${opt}</span></label>`).join('')}</div>`}
 function renderTF(item){const a=STATE.answers[item.id];return `<div class="tf-options" data-id="${item.id}" style="margin-top:10px;display:flex;gap:10px"><button class="btn ${a===true?'btn-success':''}" style="flex:1" data-v="true" onclick="setStateTF('${item.id}',true,this)">✓ Verdadero</button><button class="btn ${a===false?'btn-danger':''}" style="flex:1" data-v="false" onclick="setStateTF('${item.id}',false,this)">✗ Falso</button></div>`}
 function setStateTF(id,v,btn){if(STATE.submitted)return;STATE.answers[id]=v;const wrap=btn.parentElement;wrap.querySelectorAll('button').forEach(b=>{b.classList.remove('btn-success','btn-danger')});btn.classList.add(v?'btn-success':'btn-danger');saveProgress(false);updateProgress()}
-function renderFB(item){let prompt=item.prompt;prompt=prompt.replace(/\[\s*blank:([a-zA-Z0-9_]+)\s*\]/g,(m,key)=>{const blank=item.blanks.find(b=>b.key===key);const val=(STATE.answers[item.id]&&STATE.answers[item.id][key])||'';return `<input type="text" class="blank-input" data-id="${item.id}" data-key="${key}" placeholder="${blank.placeholder}" value="${val.replace(/"/g,'&quot;')}">`});return `<div class="fb-wrap" data-id="${item.id}">${prompt}</div>`}
+function renderFB(item){
+  let prompt=item.prompt;
+  prompt=prompt.replace(/\[\s*blank:([a-zA-Z0-9_]+)\s*\]/g,(m,key)=>{
+    const blank=item.blanks.find(b=>b.key===key);
+    const val=(STATE.answers[item.id]&&STATE.answers[item.id][key])||'';
+    const etiqueta=blank.label?`<strong style="color:var(--institucional)">${blank.label}</strong> `:'';
+    return `${etiqueta}<input type="text" class="blank-input" data-id="${item.id}" data-key="${key}" placeholder="${blank.placeholder}" value="${val.replace(/"/g,'&quot;')}">`;
+  });
+  return `<div class="fb-wrap" data-id="${item.id}">${prompt}</div>`;
+}
 function renderOrd(item){const a=STATE.answers[item.id]||[];return `<div class="order-list" data-id="${item.id}">${item.steps.map((step,i)=>`<div class="order-item"><select class="num-select" data-i="${i}" onchange="setOrd('${item.id}',${i},this.value)"><option value="">—</option>${[1,2,3,4].map(n=>`<option value="${n}" ${a[i]===n?'selected':''}>${n}</option>`).join('')}</select><div class="text">${step}</div></div>`).join('')}</div>`}
 function setOrd(id,i,val){if(STATE.submitted)return;if(!Array.isArray(STATE.answers[id]))STATE.answers[id]=[];STATE.answers[id][i]=val?parseInt(val):null;saveProgress(false);updateProgress()}
-function renderMat(item){const a=STATE.answers[item.id]||{};let html=`<div class="match-table" data-id="${item.id}">`;item.left.forEach((l,i)=>{html+=`<div class="match-cell-left">${l.label}</div><select class="match-select" data-key="${l.key}" onchange="setMat('${item.id}','${l.key}',this.value)"><option value="">—</option>${item.right.map(r=>`<option value="${r.key}" ${a[l.key]===r.key?'selected':''}>${r.key})</option>`).join('')}</select><div class="match-cell-right">${item.right[i].label}</div>`});html+='</div>';return html}
+function renderMat(item){
+  const a=STATE.answers[item.id]||{};
+  const opciones=item.right.map((r,j)=>`<li><strong>${String.fromCharCode(97+j)})</strong> ${r.label}</li>`).join('');
+  let html=`<ul class="match-options">${opciones}</ul><div class="match-table" data-id="${item.id}">`;
+  item.left.forEach((l,i)=>{
+    html+=`<div class="match-cell-left">${i+1}. ${l.label}</div>
+      <select class="match-select" data-key="${l.key}" onchange="setMat('${item.id}','${l.key}',this.value)">
+        <option value="">—</option>
+        ${item.right.map((r,j)=>`<option value="${r.key}" ${a[l.key]===r.key?'selected':''}>${String.fromCharCode(97+j)})</option>`).join('')}
+      </select>`;
+  });
+  return html+'</div>';
+}
 function setMat(id,key,val){if(STATE.submitted)return;if(!STATE.answers[id])STATE.answers[id]={};STATE.answers[id][key]=val;saveProgress(false);updateProgress()}
 function renderFS(item){const val=STATE.answers[item.id]||'';const parts=item.displayMath.split(/\[\s*blank\s*\]/);let html='<div class="find-step">';parts.forEach((part,i)=>{const trimmed=part.trim();if(trimmed)html+=`<span class="math-inline">\\(${trimmed}\\)</span>`;if(i<parts.length-1)html+=`<input type="text" class="fs-input" data-id="${item.id}" placeholder="respuesta" value="${val.replace(/"/g,'&quot;')}" oninput="setFS('${item.id}',this.value)">`});html+='</div>';return html}
 function setFS(id,val){if(STATE.submitted)return;STATE.answers[id]=val;saveProgress(false);updateProgress()}
@@ -921,36 +1066,73 @@ function evaluateItem(item){
 function evaluateExam(){
   const perExercise=[];let total=0;
   EXAM.exercises.forEach(ex=>{
-    let exPoints=0;const items=ex.items.map(item=>{const r=evaluateItem(item);if(r.correct)exPoints+=item.pts;return{id:item.id,pts:item.pts,correct:r.correct,manual:r.manual,unanswered:r.unanswered}});
+    let exPoints=0;
+    const items=ex.items.map(item=>{
+      const r=evaluateItem(item);
+      if(r.correct)exPoints+=item.pts;
+      return{id:item.id,pts:item.pts,correct:!!r.correct,manual:!!r.manual,unanswered:!!r.unanswered};
+    });
     perExercise.push({id:ex.id,title:ex.title,points:ex.points,earned:exPoints,items});
     total+=exPoints;
   });
   return{total,perExercise,maxTotal:100};
 }
 
-/* TIMER: el tiempo se calcula desde el inicio guardado y la duración vigente */
+/* TIMER */
 function computeRemaining(){
   return Math.max(0, Math.floor((STATE.startedAt + STATE.durationMinutes*60000 - Date.now())/1000));
 }
+function mostrarTiempo(seg, etiqueta){
+  document.getElementById('timerLabel').textContent = etiqueta;
+  const m=Math.floor(seg/60), s=seg%60;
+  document.getElementById('timerDisplay').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('timerBox').classList.toggle('warning', seg <= 600);
+}
+function revisarCambios(){
+  const sig=firmaEstados();
+  if(sig!==STATE.lockState){ STATE.lockState=sig; renderNav(); renderExercises(); }
+}
+function tickNormal(){
+  STATE.timeRemaining = computeRemaining();
+  if (STATE.timeRemaining <= 0){
+    clearInterval(STATE.timerInterval);
+    toast('⏰ Tiempo agotado','warning');
+    submitExam(true);
+    return;
+  }
+  mostrarTiempo(STATE.timeRemaining, 'Tiempo restante');
+  revisarCambios();
+}
+function tickAlternativo(){
+  const v4 = ventanaAlt(3);
+  if(v4 && Date.now() >= v4.end){
+    clearInterval(STATE.timerInterval);
+    toast('El periodo de examen terminó. Tu examen se envía ahora.','warning');
+    submitExam(true);
+    return;
+  }
+  EXAM.exercises.forEach(ex=>{
+    if(estadoEjercicio(ex).estado==='abierto' && !STATE.ejerciciosInicio[ex.id]) registrarInicioEjercicio(ex.id);
+  });
+  const activo = EXAM.exercises.map(ex=>({ex, est:estadoEjercicio(ex)})).find(x=>x.est.estado==='abierto');
+  if(activo){
+    mostrarTiempo(Math.max(0,Math.floor(activo.est.restanteMs/1000)), `Ejercicio ${activo.ex.id} · restante`);
+  } else {
+    document.getElementById('timerDisplay').textContent='--:--';
+    document.getElementById('timerLabel').textContent='Sin ejercicio activo hoy';
+    document.getElementById('timerBox').classList.remove('warning');
+  }
+  revisarCambios();
+}
 function startTimer(){
   if(STATE.timerInterval)clearInterval(STATE.timerInterval);
-  STATE.lockState = lockKey();
+  STATE.lockState = firmaEstados();
   const tick = () => {
-    STATE.timeRemaining = computeRemaining();
-    if (STATE.timeRemaining <= 0){
-      clearInterval(STATE.timerInterval);
-      toast('⏰ Tiempo agotado','warning');
-      submitExam(true);
-      return;
-    }
-    const m = Math.floor(STATE.timeRemaining/60), s = STATE.timeRemaining%60;
-    document.getElementById('timerDisplay').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-    document.getElementById('timerBox').classList.toggle('warning', STATE.timeRemaining <= 600);
-    const lk = lockKey();
-    if (lk !== STATE.lockState){ STATE.lockState = lk; renderNav(); renderExercises(); }
+    if(STATE.submitted){ clearInterval(STATE.timerInterval); return; }
+    if(esAlternativo()) tickAlternativo(); else tickNormal();
   };
   tick();
-  STATE.timerInterval = setInterval(tick, 1000);
+  if(!STATE.submitted) STATE.timerInterval = setInterval(tick, 1000);
 }
 
 /* SAVE */
@@ -964,6 +1146,7 @@ function saveProgress(showToast){
 /* SUBMIT */
 async function submitExam(autoSubmit){
   if(STATE.submitted&&!autoSubmit){showResults();return}
+  if(STATE.submitted) return;
   if(!autoSubmit){
     const ans=countAnsweredTotal();const total=EXAM.exercises.reduce((s,e)=>s+e.items.length,0);
     if(ans<total){if(!confirm(`Has respondido ${ans} de ${total}. ¿Enviar?`))return}
@@ -990,7 +1173,11 @@ async function submitExam(autoSubmit){
         grupo:document.getElementById('studentGroup').value,
         fecha:document.getElementById('examDate').value
       });
-      for(const f of STATE.files){await uploadEvidenceToCloud(STATE.examDocId,f)}
+      for(const f of STATE.files.filter(x=>!x.enviado)){
+        const url=await uploadEvidenceToCloud(STATE.examDocId,f);
+        if(url) f.enviado=true;
+      }
+      renderFileList();
       listenAuthorization();
     }catch(e){console.error("Error saving to Firebase:",e);toast("Error al guardar en la nube","error")}
   }
@@ -1006,6 +1193,7 @@ function markItemVisual(item){
   else if(item.type==='mat'){document.querySelectorAll(`.match-table[data-id="${item.id}"] .match-select`).forEach(sel=>{const ok=sel.value===item.answer[sel.dataset.key];sel.classList.add(ok?'correct':'incorrect');sel.disabled=true})}
   else if(item.type==='fs'){const inp=document.querySelector(`.fs-input[data-id="${item.id}"]`);if(inp){const ok=matchesAny(inp.value,item.accept);inp.classList.add(ok?'correct':'incorrect');inp.disabled=true}}
 }
+function pdfDisponible(){ return STATE.authorized || !examConfig.pdfRequiereAutorizacion; }
 function showResults(){
   if(!STATE.score)STATE.score=evaluateExam();
   const s=STATE.score;const approved=s.total>=70;
@@ -1013,48 +1201,104 @@ function showResults(){
   let breakdown=s.perExercise.map(ex=>`<div class="breakdown-card"><div class="title">Ej. ${ex.id}</div><div class="value">${ex.earned}/${ex.points}</div><div style="font-size:.75rem;color:var(--muted)">${ex.items.filter(i=>i.correct).length}/${ex.items.length} correctos</div></div>`).join('');
   let itemReview='';
   s.perExercise.forEach(ex=>{itemReview+=`<div style="font-weight:600;color:var(--institucional);margin-top:8px;font-size:.9rem">Ej. ${ex.id} · ${ex.earned}/${ex.points}</div>`;ex.items.forEach(it=>{const cls=it.correct?'ok':'bad';const sym=it.correct?'✓':'✗';itemReview+=`<div class="item-review"><span>${it.id} <small class="text-muted">(${it.pts} pts)</small></span><span class="${cls}">${sym} ${it.correct?'+'+it.pts:0} pts</span></div>`})});
-  const hasEvidence=STATE.files.length>0;
+  const enviados=STATE.enviadasPrevias+STATE.files.filter(f=>f.enviado).length;
   const authStatus=STATE.authorized?'<span class="text-success">✓ Autorizado</span>':'<span class="text-warning">⏳ Pendiente de autorización</span>';
-  document.getElementById('resultsModal').innerHTML=`<h2>📊 Resultados</h2><div class="sub">Estudiante: <strong>${st.name}</strong> · Matrícula: <strong>${st.mat}</strong> · Fecha: <strong>${st.date}</strong></div><div class="score-display"><div><span class="big-score">${s.total}</span><span class="max-score">/100</span></div><div class="grade-label ${approved?'approved':'failed'}">${approved?'APROBADO':'NO APROBADO'}</div><div class="status">Estado: ${authStatus}<br>Evidencia: <strong>${hasEvidence?STATE.files.length+' archivo(s)':'Sin evidencia'}</strong></div></div><div class="score-breakdown">${breakdown}</div><div class="results-section"><h3>Detalle por ítem</h3>${itemReview}</div>${!hasEvidence?'<div class="evidence-note">⚠️ Sube evidencia para revisión final</div>':''}<div class="results-actions"><button class="btn btn-outline" onclick="closeResults()">← Volver</button><button class="btn btn-outline" onclick="downloadExamHTML()">🌐 Descargar HTML</button><button class="btn btn-primary" onclick="downloadExamPDF()" ${STATE.authorized?'':'disabled'}>📄 Descargar PDF ${STATE.authorized?'(autorizado)':'(bloqueado)'}</button></div>`;
+  const pdfOk=pdfDisponible();
+  document.getElementById('resultsModal').innerHTML=`<h2>📊 Resultados</h2><div class="sub">Estudiante: <strong>${st.name}</strong> · Matrícula: <strong>${st.mat}</strong> · Fecha: <strong>${st.date}</strong></div><div class="score-display"><div><span class="big-score">${s.total}</span><span class="max-score">/100</span></div><div class="grade-label ${approved?'approved':'failed'}">${approved?'APROBADO':'NO APROBADO'}</div><div class="status">Estado: ${authStatus}<br>Evidencia enviada: <strong>${enviados} archivo(s)</strong></div></div><div class="score-breakdown">${breakdown}</div><div class="results-section"><h3>Detalle por ítem</h3>${itemReview}</div>${enviados===0?'<div class="evidence-note">⚠️ Envía tu evidencia al docente</div>':''}<div class="results-actions"><button class="btn btn-outline" onclick="closeResults()">← Volver</button><button class="btn btn-outline" onclick="downloadExamHTML()">🌐 Descargar HTML</button><button class="btn btn-primary" onclick="downloadExamPDF()" ${pdfOk?'':'disabled'}>📄 Descargar PDF ${pdfOk?'':'(bloqueado)'}</button></div>`;
   document.getElementById('resultsOverlay').classList.add('show');
 }
 function closeResults(){document.getElementById('resultsOverlay').classList.remove('show')}
 
-/* EVIDENCE: selección local (límite de archivos) */
-function setupFileUpload(){const input=document.getElementById('fileInput');const drop=document.getElementById('dropzone');input.addEventListener('change',e=>handleFiles(e.target.files));['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('dragover')}));drop.addEventListener('drop',e=>{e.preventDefault();handleFiles(e.dataTransfer.files)})}
+/* EVIDENCE: selección local */
+let uploadListenersReady=false;
+function setupFileUpload(){
+  if(uploadListenersReady)return;
+  uploadListenersReady=true;
+  const input=document.getElementById('fileInput');
+  const drop=document.getElementById('dropzone');
+  input.addEventListener('change',e=>handleFiles(e.target.files));
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('dragover')}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('dragover')}));
+  drop.addEventListener('drop',e=>{e.preventDefault();handleFiles(e.dataTransfer.files)});
+}
 function handleFiles(fileList){
   const MAX=10*1024*1024;
-  const disponibles=examConfig.maxArchivos-STATE.files.length;
-  const lista=Array.from(fileList);
-  if(disponibles<=0){toast(`Ya tienes ${examConfig.maxArchivos} archivos`,'error');return}
-  if(lista.length>disponibles){toast(`Solo puedes agregar ${disponibles} archivo(s) más (máximo ${examConfig.maxArchivos})`,'warning')}
+  const usados=STATE.enviadasPrevias+STATE.files.length;
+  const disponibles=examConfig.maxArchivos-usados;
+  if(disponibles<=0){toast(`Ya llegaste al máximo de ${examConfig.maxArchivos} archivos`,'error');return}
+  const lista=Array.from(fileList).filter(f=>!STATE.files.some(x=>x.name===f.name&&x.size===f.size));
+  if(lista.length>disponibles)toast(`Solo puedes agregar ${disponibles} archivo(s) más`,'warning');
   lista.slice(0,disponibles).forEach(file=>{
     if(file.size>MAX){toast(`${file.name} excede 10MB`,'error');return}
     if(!/(pdf|jpe?g|png|heic)/i.test(file.type)&&!/\.(pdf|jpe?g|png|heic)$/i.test(file.name)){toast(`Tipo no permitido: ${file.name}`,'error');return}
     const reader=new FileReader();
-    reader.onload=e=>{STATE.files.push({name:file.name,size:file.size,type:file.type,dataURL:e.target.result,addedAt:new Date().toISOString()});renderFileList();toast(`✓ ${file.name} agregado`,'success')};
+    reader.onload=e=>{
+      STATE.files.push({name:file.name,size:file.size,type:file.type,dataURL:e.target.result,enviado:false});
+      renderFileList();
+    };
     reader.readAsDataURL(file);
   });
+  document.getElementById('fileInput').value='';
 }
 function renderFileList(){
   const list=document.getElementById('fileList');list.innerHTML='';
-  STATE.files.forEach((f,idx)=>{const div=document.createElement('div');div.className='file-item';const isImg=/^image\//.test(f.type);const icon=isImg?'🖼️':(f.type==='application/pdf'?'📄':'📎');const preview=isImg?`<img class="preview-img" src="${f.dataURL}">`:'';div.innerHTML=`<span class="icon">${icon}</span>${preview}<div class="info"><div class="name">${f.name}</div><div class="size">${(f.size/1024).toFixed(1)} KB</div></div><button class="remove" onclick="removeFile(${idx})">×</button>`;list.appendChild(div)});
-  const c=document.createElement('div');c.className='files-count';c.textContent=`${STATE.files.length}/${examConfig.maxArchivos} archivos seleccionados`;list.appendChild(c);
+  STATE.files.forEach((f,idx)=>{
+    const div=document.createElement('div');div.className='file-item';
+    const isImg=/^image\//.test(f.type);
+    const icon=isImg?'🖼️':(f.type==='application/pdf'?'📄':'📎');
+    const preview=isImg?`<img class="preview-img" src="${f.dataURL}">`:'';
+    const estado=f.enviado?'<span style="color:var(--success);font-weight:600">✓ enviado</span>':'<span style="color:var(--warning)">pendiente</span>';
+    div.innerHTML=`<span class="icon">${icon}</span>${preview}<div class="info"><div class="name">${f.name}</div><div class="size">${(f.size/1024).toFixed(1)} KB · ${estado}</div></div>${f.enviado?'':`<button class="remove" onclick="removeFile(${idx})">×</button>`}`;
+    list.appendChild(div);
+  });
+  const usados=STATE.enviadasPrevias+STATE.files.length;
+  const c=document.createElement('div');c.className='files-count';
+  c.textContent=`${usados}/${examConfig.maxArchivos} archivos usados`;
+  list.appendChild(c);
 }
 function removeFile(idx){STATE.files.splice(idx,1);renderFileList()}
 
-/* EVIDENCE: envío a Drive mediante Apps Script (verifica sesión y límite en el servidor) */
+/* EVIDENCE: botón "Enviar evidencia" (solo archivos nuevos) */
+async function sendEvidence(){
+  if(!FIREBASE_ENABLED||!currentUser){toast('Modo demo: no disponible','warning');return}
+  if(cfgCache.evidenciasAbiertas===false){toast('La recepción de evidencias está cerrada','warning');return}
+  const pendientes=STATE.files.filter(f=>!f.enviado);
+  if(!pendientes.length){toast('No hay archivos nuevos por enviar','warning');return}
+  const btn=document.getElementById('btnSendEvidence');
+  btn.disabled=true;btn.textContent='Enviando...';
+  let ok=0;
+  for(const f of pendientes){
+    const url=await uploadEvidenceToCloud(STATE.examDocId,f);
+    if(!url)break;
+    f.enviado=true;ok++;
+    renderFileList();
+  }
+  btn.disabled=false;btn.textContent='📤 Enviar evidencia al docente';
+  renderFileList();
+  if(ok===pendientes.length)toast(`✓ ${ok} archivo(s) enviados al docente`,'success');
+}
+
+/* Nombre del alumno sin acentos ni espacios, para el nombre del archivo en Drive */
+function nombreParaArchivo(nombre){
+  return (nombre||'alumno').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'alumno';
+}
+
+/* EVIDENCE: envío a Drive mediante Apps Script (verifica sesión y límite en el servidor).
+   El archivo queda como matricula_NombreAlumno_archivo.ext */
 async function uploadEvidenceToCloud(examId, file){
   try{
     const idToken = await FB.auth.currentUser.getIdToken();
+    const matricula = document.getElementById('studentMatricula').value;
+    const alumno = nombreParaArchivo(document.getElementById('studentName').value);
     const res = await fetch(examConfig.driveEndpoint, {
       method:"POST",
       headers:{ "Content-Type":"text/plain;charset=utf-8" },
       body: JSON.stringify({
         action:"upload",
         idToken,
-        matricula: document.getElementById('studentMatricula').value,
-        name: file.name,
+        matricula,
+        name: `${alumno}_${file.name}`,
         mimeType: file.type || "application/octet-stream",
         base64: file.dataURL.split(',')[1]
       })
@@ -1070,7 +1314,8 @@ async function uploadEvidenceToCloud(examId, file){
     return j.url;
   }catch(e){
     console.error("Upload error:", e);
-    toast("Error al subir evidencia: " + e.message, "error");
+    toast("Error al enviar evidencia: " + e.message, "error");
+    return null;
   }
 }
 
@@ -1080,7 +1325,7 @@ function buildExamHTML(){const s=STATE.score||evaluateExam();const st=getStudent
   EXAM.exercises.forEach(ex=>{html+=`<h2>${ex.title} [${ex.points} pts]</h2>`;ex.items.forEach(item=>{const r=evaluateItem(item);const cls=r.correct?'correct':'incorrect';const sym=r.correct?'✓':'✗';html+=`<div class="item"><span class="item-label">${item.label}</span><div>${item.prompt||''}</div><div class="answer ${cls}">${sym} (+${r.correct?item.pts:0} pts)</div><div class="explanation">${item.explanation||''}</div></div>`})});
   html+=`<h2>Resumen</h2><table><tr><th>Ejercicio</th><th>Puntos</th><th>Total</th></tr>`;s.perExercise.forEach(ex=>{html+=`<tr><td>${ex.title}</td><td>${ex.earned}</td><td>${ex.points}</td></tr>`});html+=`<tr style="font-weight:700"><td>TOTAL</td><td>${s.total}</td><td>100</td></tr></table><p style="margin-top:30px;font-size:.78rem;color:#6c7a89;text-align:center">Generado: ${new Date().toLocaleString('es-MX')}</p></body></html>`;return html}
 function downloadExamHTML(){const html=buildExamHTML();const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const st=getStudentInfo();const a=document.createElement('a');a.href=url;a.download=`Examen_CalculoIntegral_${st.mat||'estudiante'}.html`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);toast('🌐 HTML descargado','success')}
-function downloadExamPDF(){if(!STATE.authorized){toast('PDF requiere autorización del Dr. Cerda R.','warning');return}const html=buildExamHTML();const st=getStudentInfo();const opt={margin:[10,10,10,10],filename:`Examen_CalculoIntegral_${st.mat||'estudiante'}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}};const tf=document.createElement('iframe');tf.style.position='fixed';tf.style.left='-9999px';tf.style.width='800px';tf.style.height='1100px';document.body.appendChild(tf);const d=tf.contentDocument;d.open();d.write(html);d.close();const wait=()=>{if(d.defaultView.MathJax&&d.defaultView.MathJax.startup&&d.defaultView.MathJax.startup.promise){d.defaultView.MathJax.startup.promise.then(()=>{setTimeout(()=>{html2pdf().set(opt).from(d.body).save().then(()=>{document.body.removeChild(tf);toast('📄 PDF descargado','success')}).catch(()=>{document.body.removeChild(tf);toast('Error','error')})},500)})}else setTimeout(wait,200)};wait()}
+function downloadExamPDF(){if(!pdfDisponible()){toast('PDF requiere autorización del Dr. Cerda R.','warning');return}const html=buildExamHTML();const st=getStudentInfo();const opt={margin:[10,10,10,10],filename:`Examen_CalculoIntegral_${st.mat||'estudiante'}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}};const tf=document.createElement('iframe');tf.style.position='fixed';tf.style.left='-9999px';tf.style.width='800px';tf.style.height='1100px';document.body.appendChild(tf);const d=tf.contentDocument;d.open();d.write(html);d.close();const wait=()=>{if(d.defaultView.MathJax&&d.defaultView.MathJax.startup&&d.defaultView.MathJax.startup.promise){d.defaultView.MathJax.startup.promise.then(()=>{setTimeout(()=>{html2pdf().set(opt).from(d.body).save().then(()=>{document.body.removeChild(tf);toast('📄 PDF descargado','success')}).catch(()=>{document.body.removeChild(tf);toast('Error','error')})},500)})}else setTimeout(wait,200)};wait()}
 
 /* ============================================================
    PROFESSOR DASHBOARD
@@ -1104,19 +1349,21 @@ function loadProfessorData(){
 function renderStudentsList(){
   const c=document.getElementById('studentsList');
   const f=document.getElementById('filtroEsp')?.value||'todos';
+  const esAlt=(mat)=>{const k=(mat||'').toUpperCase().trim();return !!(k && Object.prototype.hasOwnProperty.call(especialesCache,k));};
   const lista=allStudentExams.filter(ex=>{
-    const esp=!!(ex.uid&&overridesCache[ex.uid]);
-    return f==='todos'||(f==='especial')===esp;
+    if(f==='todos')return true;
+    return f==='alternativo'? esAlt(ex.matricula) : !esAlt(ex.matricula);
   });
-  if(!lista.length){c.innerHTML='<p style="color:var(--muted);font-size:.88rem">Sin envíos con este filtro.</p>';return}
+  if(!lista.length){c.innerHTML='<p style="color:var(--muted);font-size:.88rem">Sin registros con este filtro.</p>';return}
   const estados={autorizado:['status-auth','Autorizado'],rechazado:['status-rech','Rechazado'],en_progreso:['status-pend','En curso']};
-  let html='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Nombre</th><th>Grupo</th><th>Tiempo</th><th>Score Auto</th><th>Estado</th><th>Evidencia</th><th>Verif.</th><th>Acciones</th></tr></thead><tbody>';
+  let html='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Nombre</th><th>Grupo</th><th>Modo</th><th>Score Auto</th><th>Estado</th><th>Evidencia</th><th>Verif.</th><th>Acciones</th></tr></thead><tbody>';
   lista.forEach(ex=>{
-    const esp=ex.uid&&overridesCache[ex.uid];
+    const k=(ex.matricula||'').toUpperCase().trim();
+    const modo = esAlt(ex.matricula) ? `<span class="badge-alt">Alternativo · ${especialesCache[k]} min/ej.</span>` : (overridesCache[ex.uid]!=null ? `Normal · ${overridesCache[ex.uid]} min` : 'Normal');
     const evCount=ex.evidencias?ex.evidencias.length:0;
     const [cls,label]=estados[ex.estado]||['status-pend','Pendiente'];
     html+=`<tr><td>${ex.matricula||'—'}</td><td>${ex.nombre||'—'}</td><td>${ex.grupo||'—'}</td>
-      <td>${esp?`<span class="pending-badge">${overridesCache[ex.uid]} min</span>`:'Estándar'}</td>
+      <td>${modo}</td>
       <td>${ex.puntajeAuto||0}/100</td><td class="${cls}">${label}</td><td>${evCount}/${examConfig.maxArchivos} arch.</td>
       <td><button class="btn btn-sm btn-outline" onclick="verifyStudentEvidence('${ex.id}')">🔍 Verificar</button></td>
       <td><button class="btn btn-sm btn-primary" onclick="reviewStudent('${ex.id}')">Revisar</button> <button class="btn btn-sm btn-success" onclick="authorizeStudent('${ex.id}')">✓</button></td></tr>`;
@@ -1134,14 +1381,26 @@ function loadExamConfig(){
   FB.db.collection("config").doc(examConfig.examId).onSnapshot(doc=>{
     const cfg=doc.exists?doc.data():{};
     overridesCache=cfg.overrides||{};
-    if(cfg.defaultDurationMinutes){
+    especialesCache=cfg.especiales||{};
+    if(cfg.defaultDurationMinutes!=null){
       document.getElementById('durSlider').value=cfg.defaultDurationMinutes;
       updateDurDisplay();
     }
     driveAbierto=cfg.evidenciasAbiertas!==false;
+    examenCerradoPanel=cfg.examenCerrado===true;
     renderDriveStatus();
+    renderExamenEstado();
     renderOverrides(overridesCache);
     if(!scheduleLoaded){scheduleCache=cfg.calendario||{};renderSchedule();scheduleLoaded=true}
+    if(!especialesLoaded){
+      document.getElementById('especialesTxt').value=Object.entries(especialesCache).map(([m,min])=>`${m}, ${min}`).join('\n');
+      if(cfg.altInicio){
+        document.getElementById('altFecha').value=cfg.altInicio.fecha||'';
+        document.getElementById('altHora').value=cfg.altInicio.hora||'09:00';
+      }
+      especialesLoaded=true;
+    }
+    renderEspecialesLista();
     renderStudentsList();
   });
 }
@@ -1157,7 +1416,7 @@ async function saveDefaultDuration(){
 async function addOverride(){
   const mat=document.getElementById('overrideMat').value.trim();
   const min=parseInt(document.getElementById('overrideMin').value);
-  if(!mat||!min){toast('Completa matrícula y minutos','error');return}
+  if(!mat||isNaN(min)){toast('Completa matrícula y minutos','error');return}
   if(!FIREBASE_ENABLED){toast('Modo demo','warning');return}
   try{
     const snap=await FB.db.collection("usuarios").where("matricula","==",mat).limit(1).get();
@@ -1186,6 +1445,57 @@ async function removeOverride(uid){
   }catch(e){toast('Error al eliminar','error')}
 }
 
+/* MODO ALTERNATIVO (docente) */
+function renderEspecialesLista(){
+  const c=document.getElementById('especialesLista');
+  const entradas=Object.entries(especialesCache);
+  if(!entradas.length){c.innerHTML='<p style="color:var(--muted);font-size:.85rem">Sin alumnos en modo alternativo.</p>';return}
+  c.innerHTML='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Minutos por ejercicio</th></tr></thead><tbody>'+
+    entradas.map(([m,min])=>`<tr><td>${m}</td><td>${min}</td></tr>`).join('')+'</tbody></table>';
+}
+async function saveEspeciales(){
+  const lineas=document.getElementById('especialesTxt').value.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  const especiales={};
+  for(const l of lineas){
+    const partes=l.split(/[,;\t]/).map(s=>s.trim());
+    const mat=(partes[0]||'').toUpperCase();
+    if(!mat) continue;
+    const min=parseInt(partes[1]||'120',10);
+    if(min!==120 && min!==180){ toast(`Minutos inválidos para ${mat}: usa 120 o 180`,'error'); return; }
+    especiales[mat]=min;
+  }
+  const fecha=document.getElementById('altFecha').value;
+  const hora=document.getElementById('altHora').value||'09:00';
+  if(!fecha){ toast('Indica la fecha de inicio del modo alternativo','error'); return; }
+  if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return; }
+  try{
+    const ref=FB.db.collection("config").doc(examConfig.examId);
+    await ref.set({},{merge:true});                       // asegura que el documento exista
+    await ref.update({especiales, altInicio:{fecha,hora}}); // reemplaza la lista completa
+    toast(`✓ Modo alternativo guardado (${Object.keys(especiales).length} alumno(s))`,'success');
+  }catch(e){ toast('Error al guardar: '+e.message,'error'); }
+}
+
+/* CERRAR EXAMEN (docente) */
+function renderExamenEstado(){
+  document.getElementById('examenEstado').textContent='Estado: '+(examenCerradoPanel?'🔴 Cerrado':'🟢 Abierto');
+  const b=document.getElementById('btnExamen');
+  b.textContent=examenCerradoPanel?'Reabrir examen':'Cerrar examen';
+  b.className='btn btn-sm '+(examenCerradoPanel?'btn-success':'btn-danger');
+}
+async function toggleExamen(){
+  if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
+  const nuevo=!examenCerradoPanel;
+  const msg=nuevo
+    ? '¿Cerrar el examen? Los alumnos que no hayan enviado se enviarán automáticamente.'
+    : '¿Reabrir el examen? Los alumnos podrán seguir contestando si su tiempo lo permite.';
+  if(!confirm(msg)) return;
+  try{
+    await FB.db.collection("config").doc(examConfig.examId).set({examenCerrado:nuevo},{merge:true});
+    toast(nuevo?'✓ Examen cerrado':'✓ Examen reabierto','success');
+  }catch(e){toast('Error: '+e.message,'error')}
+}
+
 /* EVIDENCIAS EN DRIVE (docente) */
 function renderDriveStatus(){
   document.getElementById('driveStatus').textContent = 'Estado: ' + (driveAbierto ? '🟢 Abierta' : '🔴 Cerrada');
@@ -1197,8 +1507,8 @@ async function toggleDriveReception(){
   if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
   const nuevo = !driveAbierto;
   const msg = nuevo
-    ? '¿Reabrir la recepción de evidencias? Los alumnos podrán subir archivos de nuevo.'
-    : '¿Cerrar la recepción de evidencias? Los alumnos ya no podrán subir archivos.';
+    ? '¿Reabrir la recepción de evidencias? Los alumnos podrán enviar archivos de nuevo.'
+    : '¿Cerrar la recepción de evidencias? Los alumnos ya no podrán enviar archivos.';
   if(!confirm(msg)) return;
   try{
     const idToken = await FB.auth.currentUser.getIdToken();
@@ -1214,7 +1524,7 @@ async function toggleDriveReception(){
   }catch(e){ toast('Error: ' + e.message, 'error'); }
 }
 
-/* CALENDARIO (docente) */
+/* CALENDARIO (docente, modo normal) */
 function renderSchedule(){
   document.getElementById('schedList').innerHTML=EXAM.exercises.map(ex=>
     `<div class="config-row"><label>Ej. ${ex.id}:</label><input type="date" class="sched-input" data-ex="${ex.id}" value="${scheduleCache[ex.id]||''}"></div>`
@@ -1267,9 +1577,8 @@ async function rejectStudent(examId){
 }
 
 /* VERIFICACIÓN DE EVIDENCIA
-   Nota: las evidencias ahora están en Drive. La descarga desde el navegador
-   suele bloquearse por CORS, así que la verificación automática puede fallar;
-   en ese caso revisa el archivo abriéndolo desde el enlace del alumno. */
+   Nota: las evidencias están en Drive. La descarga desde el navegador
+   suele bloquearse por CORS; en ese caso revisa el archivo desde el enlace. */
 async function verifyStudentEvidence(examId){
   const ex=allStudentExams.find(e=>e.id===examId);
   if(!ex||!ex.evidencias||!ex.evidencias.length){toast('Sin evidencia para verificar','warning');return}
