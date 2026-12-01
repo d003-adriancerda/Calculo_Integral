@@ -39,7 +39,6 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .login-card label{display:block;font-size:.78rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
 .login-card input{width:100%;padding:11px 14px;border:1.5px solid var(--lineas);border-radius:8px;font-family:inherit;font-size:.92rem}
 .login-card input:focus{outline:none;border-color:var(--institucional);box-shadow:0 0 0 3px rgba(35,70,110,.12)}
-/* NUEVO: mostrar/ocultar contraseña */
 .password-wrap{position:relative;display:block}
 .password-wrap input{width:100%;padding-right:46px}
 .password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;font-size:1.05rem;padding:6px 9px;border-radius:6px;line-height:1;color:var(--muted);font-family:inherit;transition:all .15s}
@@ -116,6 +115,8 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .option.incorrect{border-color:var(--danger);background:rgba(192,57,43,.06)}
 .option.incorrect .letter{background:var(--danger);color:#fff}
 .option.disabled{cursor:default;opacity:.85}
+.tf-options .btn{background:#fff;color:var(--text);border:1.5px solid var(--lineas)}
+.tf-options button.tf-sel{background:#5f6b7a;color:#fff;border-color:#5f6b7a}
 .blank-input{display:inline-block;min-width:120px;padding:6px 10px;border:none;border-bottom:2px solid var(--institucional);background:var(--fondoclaro);font-family:inherit;font-size:.95rem;text-align:center;color:var(--institucional);font-weight:500;border-radius:4px 4px 0 0;outline:none;margin:0 4px}
 .blank-input:focus{background:#fff;border-bottom-color:var(--curvauno)}
 .blank-input.correct{border-bottom-color:var(--success);background:rgba(22,160,133,.1);color:var(--success)}
@@ -257,6 +258,12 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .arch-info ul li{margin:3px 0}
 .demo-banner{background:linear-gradient(90deg,#fff3cd,#ffeaa7);color:#856404;padding:10px 16px;border-radius:6px;margin-bottom:16px;font-size:.85rem;border-left:4px solid var(--warning)}
 .demo-banner strong{color:#5d4037}
+.alt-card{background:#fff;border:1px solid var(--lineas);border-radius:8px;padding:12px 14px;margin:10px 0}
+.alt-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--lineas)}
+.alt-ej-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.alt-ej-table th,.alt-ej-table td{padding:5px 6px;text-align:left;border-bottom:1px solid #eef1f5}
+.alt-ej-table th{background:var(--fondoclaro);font-weight:600;color:var(--institucional)}
+.alt-ej-table input{padding:5px 8px;border:1px solid var(--lineas);border-radius:5px;font-family:inherit;font-size:.82rem;width:100%}
 @media(max-width:780px){
   .app-header .container{flex-direction:column;align-items:flex-start}
   .exercise-nav button{min-width:calc(50% - 3px)}
@@ -332,7 +339,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <div class="brand-block">
         <div class="uni">UNIVERSIDAD INTERCULTURAL PARA LA IGUALDAD</div>
         <div class="program">Licenciatura en Programación e Innovación Digital</div>
-        <div class="exam">EXAMEN FINAL ·Unidad de Aprendizaje · Cálculo Integral</div>
+        <div class="exam">EXAMEN FINAL · Unidad de Aprendizaje · Cálculo Integral</div>
       </div>
       <div class="header-tools">
         <div class="timer-box" id="timerBox">
@@ -382,8 +389,8 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <div id="exercisesContainer"></div>
 
       <section class="evidence-card">
-        <h2>📎 Evidencia del Procedimiento-Solucionario de este ejercicio</h2>
-        <p class="desc">Sube tu procedimiento completo de este ejercicio en <strong>PDF</strong> o <strong>imagen-foto de tu cuaderno</strong>. Máximo <strong>1 archivo por ejercicio</strong> en total. Usa el botón <strong>Enviar evidencia</strong> para mandarlos al docente.</p>
+        <h2>📎 Evidencia del Procedimiento-Solucionario</h2>
+        <p class="desc">Sube tu procedimiento completo en <strong>PDF</strong> o <strong>imagen-foto de tu cuaderno</strong>. Máximo <strong>4 archivos</strong> en total. Usa el botón <strong>Enviar evidencia</strong> para mandarlos al docente.</p>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
           <div class="icon">📤</div>
           <div class="text">Arrastra archivos o haz clic para seleccionar</div>
@@ -396,7 +403,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           <span style="font-size:.82rem;color:var(--muted)">Solo se envían los archivos nuevos.</span>
         </div>
         <div class="evidence-note hidden" id="driveClosedNote">🔒 La recepción de evidencias está cerrada por el docente.</div>
-        <div class="evidence-note">⚠️ La calificación final requiere autorización de tu maestro el Dr. Adrián Cerda R.</div>
+        <div class="evidence-note">⚠️ La calificación final requiere autorización de tu maestro el Dr. J. Adrián Cerda R.</div>
       </section>
 
       <div class="submit-bar">
@@ -434,8 +441,8 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
             <p style="font-size:.85rem;color:var(--muted);margin-bottom:10px">Escribe una matrícula por línea, seguida de los minutos por ejercicio (de 1 a 360), separados por coma. Ejemplo: <code>2024-CI-039, 180</code>. Estos alumnos ven solo un ejercicio por día: el 1 el primer día, el 2 el segundo, y así hasta el 4.</p>
             <textarea id="especialesTxt" rows="4" style="width:100%;max-width:520px;padding:8px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem" placeholder="2024-CI-039, 180"></textarea>
             <div class="config-row" style="margin-top:10px">
-              <label>Fecha de inicio:</label><input type="date" id="altFecha">
-              <label>Hora de inicio:</label><input type="time" id="altHora" value="09:00">
+              <label>Fecha de inicio global:</label><input type="date" id="altFecha">
+              <label>Hora de inicio global:</label><input type="time" id="altHora" value="09:00">
             </div>
             <button class="btn btn-success btn-sm" onclick="saveEspeciales()">💾 Guardar modo alternativo</button>
             <div id="especialesLista" style="margin-top:12px"></div>
@@ -499,7 +506,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <ul>
         <li><strong>Fase 1:</strong> Alumno inicia sesión (Firebase Auth) → se crea su registro "en curso" con la hora de inicio.</li>
         <li><strong>Modo normal:</strong> todos los ejercicios abiertos durante la duración configurada por el docente.</li>
-        <li><strong>Modo alternativo:</strong> un ejercicio por día desde la fecha de inicio, con tiempo propio por ejercicio desde que el alumno lo abre.</li>
+        <li><strong>Modo alternativo:</strong> un ejercicio por día desde la fecha de inicio (global o personalizada por ejercicio), con tiempo propio desde que el alumno lo abre.</li>
         <li><strong>Fase 2:</strong> Responde y envía → auto-evaluación + guardado en Firestore.</li>
         <li><strong>Fase 3:</strong> El alumno pulsa "Enviar evidencia" → los archivos van a la carpeta de Drive del docente mediante Apps Script, que verifica la sesión de Firebase.</li>
         <li><strong>Fase 4:</strong> Docente revisa, cierra la recepción de evidencias y autoriza.</li>
@@ -534,7 +541,6 @@ window.EXAM_CONFIG = {
   examId:                   "calc-integral-final-1",
   collection:               "examenes_calculo_1",
   subject:                  "Cálculo Integral",
-  // 👇 ACTUALIZADO: cuenta del docente
   professorEmail:           "d003@uniitags.edu.mx",
   claveAlumnos:             "eXamenFinaL",
   dominioAlumnos:           "@uniitags.edu.mx",
@@ -559,8 +565,8 @@ const EXAM = {
       items:[
         {id:"1.1",type:"mc",pts:5,label:"1.1 (Opción múltiple)",prompt:"La primitiva o antiderivada de \\(\\displaystyle\\int 8x^3\\,dx\\) es:",options:["\\(8x^4+C\\)","\\(2x^4+C\\)","\\(24x^2+C\\)","\\(\\dfrac{8x^4}{3}+C\\)"],answer:1,explanation:"\\(\\int 8x^3\\,dx=8\\cdot\\dfrac{x^4}{4}+C=2x^4+C\\)."},
         {id:"1.2",type:"mc",pts:5,label:"1.2 (Opción múltiple)",prompt:"Al integrar \\(\\displaystyle\\int -9x^2\\,dx\\) se obtiene:",options:["\\(-3x^3+C\\)","\\(-9x^3+C\\)","\\(-18x+C\\)","\\(-\\dfrac{9x^3}{3}+C\\)"],answer:0,explanation:"\\(\\int -9x^2\\,dx=-3x^3+C\\)."},
-        {id:"1.3",type:"fb",pts:5,label:"1.3 (Completar)",prompt:"Para integrar \\(\\displaystyle\\int \\frac{6}{x^3}\\,dx\\) se reescribe como \\(\\displaystyle\\int 6x^{n}\\,dx\\).<br> El exponente \\(n=\\) [blank:exp].<br> El resultado es [blank:res] \\(+C\\).",blanks:[{key:"exp",placeholder:"exponente",accept:["-3","- 3"]},{key:"res",placeholder:"resultado",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2","\\frac{-3}{x^2}","\\dfrac{-3}{x^2}"]}],explanation:"\\(\\dfrac{6}{x^3}=6x^{-3}\\). \\(\\int 6x^{-3}\\,dx=-3x^{-2}+C\\)."},
-        {id:"1.4",type:"tf",pts:5,label:"1.4 (Falso/Verdadero)",prompt:"\\(\\displaystyle\\int 4\\sqrt[3]{x}\\,dx = 4x^{4/3}+C\\).",answer:true,explanation:"\\(\\sqrt[3]{x}=x^{1/3}\\). \\(4\\cdot\\dfrac{3}{4}x^{4/3}=3x^{4/3}+C\\)."},
+        {id:"1.3",type:"fb",pts:5,label:"1.3 (Completar)",prompt:"Para integrar \\(\\displaystyle\\int \\frac{6}{x^3}\\,dx\\) se reescribe como \\(\\displaystyle\\int 6x^{n}\\,dx\\).<br> El exponente \\(n=\\) [blank:exp].<br> El resultado es [blank:res] \\(+C\\).",blanks:[{key:"exp",label:"(a)",placeholder:"exponente",accept:["-3","- 3"]},{key:"res",label:"(b)",placeholder:"resultado",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2","\\frac{-3}{x^2}","\\dfrac{-3}{x^2}"]}],explanation:"\\(\\dfrac{6}{x^3}=6x^{-3}\\). \\(\\int 6x^{-3}\\,dx=-3x^{-2}+C\\)."},
+        {id:"1.4",type:"tf",pts:5,label:"1.4 (Falso/Verdadero)",prompt:"\\(\\displaystyle\\int 4\\sqrt[3]{x}\\,dx = 4x^{4/3}+C\\).",answer:false,explanation:"\\(\\sqrt[3]{x}=x^{1/3}\\), así que \\(\\int 4x^{1/3}\\,dx=4\\cdot\\dfrac{3}{4}x^{4/3}+C=3x^{4/3}+C\\). La afirmación con \\(4x^{4/3}\\) es falsa."},
         {id:"1.5",type:"fs",pts:5,label:"1.5 (Encuentra el paso que falta)",prompt:"Completa:",displayMath:"\\int \\left(8x^3-9x^2+6x^{-3}-4x^{1/3}\\right)dx = 2x^4-3x^3+[blank]-3x^{4/3}+C.",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2"],explanation:"\\(\\int 6x^{-3}\\,dx=-3x^{-2}\\)."}
       ]
     },
@@ -580,7 +586,7 @@ const EXAM = {
       intro:"Resuelve la siguiente integral \\(\\displaystyle\\int x^2\\sqrt{x^3+7}\\,dx\\).",
       items:[
         {id:"3.1",type:"mc",pts:5,label:"3.1",prompt:"La sustitución adecuada es:",options:["\\(u=x^2\\)","\\(u=\\sqrt{x^3+7}\\)","\\(u=x^3+7\\)","\\(u=x^3\\)"],answer:2,explanation:"\\(u=x^3+7\\) → \\(du=3x^2\\,dx\\)."},
-        {id:"3.2",type:"fb",pts:5,label:"3.2",prompt:"Si \\(u=x^3+7\\), entonces \\(du=\\) [blank:du] \\(\\,dx\\). Por lo tanto \\(x^2\\,dx=\\) [blank:xdx].",blanks:[{key:"du",placeholder:"derivada",accept:["3x^2","3x²","3 x^2"]},{key:"xdx",placeholder:"du",accept:["\\frac{du}{3}","\\dfrac{du}{3}","du/3","\\frac{1}{3}du","\\dfrac{1}{3}du"]}],explanation:"\\(du=3x^2\\,dx\\), \\(x^2\\,dx=\\dfrac{du}{3}\\)."},
+        {id:"3.2",type:"fb",pts:5,label:"3.2",prompt:"Si \\(u=x^3+7\\), entonces \\(du=\\) [blank:du] \\(\\,dx\\). Por lo tanto \\(x^2\\,dx=\\) [blank:xdx].",blanks:[{key:"du",label:"(a)",placeholder:"derivada",accept:["3x^2","3x²","3 x^2"]},{key:"xdx",label:"(b)",placeholder:"du",accept:["\\frac{du}{3}","\\dfrac{du}{3}","du/3","\\frac{1}{3}du","\\dfrac{1}{3}du"]}],explanation:"\\(du=3x^2\\,dx\\), \\(x^2\\,dx=\\dfrac{du}{3}\\)."},
         {id:"3.3",type:"ord",pts:5,label:"3.3 (Ordenar)",prompt:"Ordena los pasos a seguir (1-4):",steps:["Integrar en \\(u\\): \\(\\dfrac{2}{3}u^{3/2}+C\\).","Identificar \\(u\\) y calcular \\(du\\).","Sustituir \\(u=x^3+7\\) en el resultado.","Reescribir la integral en términos de \\(u\\)."],answer:[3,1,4,2],explanation:"Orden: 1) identificar u y calcular du; 2) reescribir la integral en u; 3) integrar en u; 4) sustituir u = x³ + 7."},
         {id:"3.4",type:"fs",pts:5,label:"3.4",prompt:"Completar la integral en la variable \\(u\\):",displayMath:"\\int x^2\\sqrt{x^3+7}\\,dx = \\frac{1}{3}\\int u^{1/2}\\,du = [blank]+C.",accept:["\\frac{2}{9}u^{3/2}","\\dfrac{2}{9}u^{3/2}","2/9 u^{3/2}","2u^{3/2}/9","(2/9)u^{3/2}","(2/9)u^(3/2)","2/9u^(3/2)","\\frac{2}{9}u^{\\frac{3}{2}}"],explanation:"\\(\\dfrac{1}{3}\\cdot\\dfrac{2}{3}u^{3/2}=\\dfrac{2}{9}u^{3/2}\\)."},
         {id:"3.5",type:"tf",pts:5,label:"3.5",prompt:"El resultado es \\(\\dfrac{2}{9}(x^3+7)^{3/2}+C\\).",answer:true,explanation:"Verificación: \\(\\dfrac{d}{dx}\\left[\\dfrac{2}{9}(x^3+7)^{3/2}\\right]=x^2\\sqrt{x^3+7}\\). Es verdadero."}
@@ -591,15 +597,16 @@ const EXAM = {
       intro:"Calcula el área de la región que se encuentra entre las curvas: \\(y=x+2\\) y \\(y=x^2\\).", viz:"area",
       items:[
         {id:"4.1",type:"mc",pts:5,label:"4.1",prompt:"Calcula los puntos de intersección:",options:["\\(x=-1\\) y \\(x=2\\)","\\(x=0\\) y \\(x=2\\)","\\(x=-2\\) y \\(x=1\\)","\\(x=-1\\) y \\(x=1\\)"],answer:0,explanation:"\\(x+2=x^2\\) → \\(x=-1,2\\)."},
-        {id:"4.2",type:"tf",pts:5,label:"4.2",prompt:"En el intervalo cerrado \\([-1,2]\\), la cruva \\(y=x+2\\) está por encima de \\(y=x^2\\).",answer:true,explanation:"\\(x+2\\ge x^2\\) en el intervalo."},
-        {id:"4.3",type:"fb",pts:5,label:"4.3",prompt:"\\(A=\\displaystyle\\int_{a}^{b}h(x)\\,dx\\). \\(a=\\) [blank:a], \\(b=\\) [blank:b], \\(h(x)=\\) [blank:f-g].",blanks:[{key:"a",label:"",placeholder:"a",accept:["-1","- 1"]},{key:"b",label:"",placeholder:"b",accept:["2"]},{key:"f",label:"",placeholder:"integrando",accept:["x+2-x^2","x+2 - x^2","(x+2-x^2)","(x+2)-x^2"]}],explanation:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)."},
+        {id:"4.2",type:"tf",pts:5,label:"4.2",prompt:"En el intervalo cerrado \\([-1,2]\\), la curva \\(y=x+2\\) está por encima de \\(y=x^2\\).",answer:true,explanation:"\\(x+2\\ge x^2\\) en el intervalo."},
+        {id:"4.3",type:"fb",pts:5,label:"4.3",prompt:"\\(A=\\displaystyle\\int_{a}^{b}h(x)\\,dx\\), con \\(a=\\) [blank:a], \\(b=\\) [blank:b] y \\(h(x)=\\) [blank:f].",blanks:[{key:"a",label:"(a)",placeholder:"a",accept:["-1","- 1"]},{key:"b",label:"(b)",placeholder:"b",accept:["2"]},{key:"f",label:"(c)",placeholder:"integrando",accept:["x+2-x^2","x+2 - x^2","(x+2-x^2)","(x+2)-x^2"]}],explanation:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)."},
         {id:"4.4",type:"fs",pts:5,label:"4.4",prompt:"Completa:",displayMath:"A=\\left[\\frac{x^2}{2}+2x-\\frac{x^3}{3}\\right]_{-1}^{2} = [blank]\\ \\text{u}^2.",accept:["\\frac{9}{2}","\\dfrac{9}{2}","9/2","4.5"],explanation:"\\(A=\\dfrac{9}{2}\\)."},
-        {id:"4.5",type:"mat",pts:5,label:"4.5 (Emparejamiento)",prompt:"Empareja cada paso con su descripción:",left:[{key:"s1",label:"Igualar \\(x+2=x^2\\)"},{key:"s2",label:"\\(x+2\\ge x^2\\) en \\([-1,2]\\)"},{key:"s3",label:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)"},{key:"s4",label:"\\(\\dfrac{9}{2}\\)"}],right:[{key:"a",label:"Plantear la integral"},{key:"b",label:"Evaluar calcular el área"},{key:"c",label:"Hallar intersecciones"},{key:"d",label:"Determinar curva superior"}],answer:{s1:"c",s2:"d",s3:"a",s4:"b"},explanation:"c→intersecciones, d→curva superior, a→integral, b→área."}
+        {id:"4.5",type:"mat",pts:5,label:"4.5 (Emparejamiento)",prompt:"Empareja cada paso con su descripción:",left:[{key:"s1",label:"Igualar \\(x+2=x^2\\)"},{key:"s2",label:"\\(x+2\\ge x^2\\) en \\([-1,2]\\)"},{key:"s3",label:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)"},{key:"s4",label:"\\(\\dfrac{9}{2}\\)"}],right:[{key:"a",label:"Plantear la integral"},{key:"b",label:"Calcular el área"},{key:"c",label:"Hallar intersecciones"},{key:"d",label:"Determinar curva superior"}],answer:{s1:"c",s2:"d",s3:"a",s4:"b"},explanation:"c→intersecciones, d→curva superior, a→integral, b→área."}
       ]
     }
   ]
 };
 </script>
+
 <script>
 /* ============================================================
    FIREBASE / DEMO MODE
@@ -616,16 +623,15 @@ let examConfig = window.EXAM_CONFIG || {
   defaultDurationMinutes:90, minDurationMinutes:0, maxDurationMinutes:360
 };
 
-/* Estado de configuración en vivo (por examen) */
+/* Estado de configuración en vivo (alumno y docente) */
 let cfgCache = {}, cfgUnsub = null;
-let authUnsub = null;              // FIX Bug 4: unsubscribe de listenAuthorization
+let authUnsub = null;
 let especialesCache = {};
 let driveAbierto = true;
 let examenCerradoPanel = false;
 let especialesLoaded = false;
 
-/* Estado del docente (se usa en la Parte 3, se declara aquí para evitar TDZ
-   cuando doLogout / deleteRecord se invocan antes de que cargue la Parte 3) */
+/* Estado del docente */
 let profUnsubscribe = null;
 let cfgProfUnsub = null;
 let allStudentExams = [];
@@ -690,10 +696,8 @@ function showApp(){
     document.getElementById('studentView').classList.remove('hidden');
     document.getElementById('profView').classList.add('hidden');
     document.getElementById('btnRef').classList.remove('hidden');
-    /* FIX: el botón "Panel Docente" SOLO se muestra en modo demo (sin Firebase).
-       En producción, un alumno autenticado nunca debe verlo. */
-    const mostrarBotonDocente = !FIREBASE_ENABLED;
-    document.getElementById('btnProf').classList.toggle('hidden', !mostrarBotonDocente);
+    /* El botón "Panel Docente" solo existe en modo demo (sin Firebase). */
+    document.getElementById('btnProf').classList.toggle('hidden', FIREBASE_ENABLED);
     document.getElementById('timerBox').classList.remove('hidden');
     initStudentExam();
   }
@@ -720,13 +724,10 @@ function doRegister(){
   const pass  = document.getElementById('regPass').value;
   const err   = document.getElementById('regError');
   if (!name || !email || !mat || !pass){ err.textContent = "Completa todos los campos"; err.classList.add('show'); return; }
-
-  /* FIX: nadie puede registrarse con el correo del docente. */
   if (email.toLowerCase() === examConfig.professorEmail.toLowerCase()){
     err.textContent = "Este correo está reservado para el docente.";
     err.classList.add('show'); return;
   }
-
   if (!email.toLowerCase().endsWith(examConfig.dominioAlumnos)){
     err.textContent = "Usa tu correo institucional " + examConfig.dominioAlumnos;
     err.classList.add('show'); return;
@@ -752,7 +753,6 @@ function toggleRegister(){
   document.getElementById('registerForm').classList.toggle('hidden');
 }
 
-/* NUEVO: mostrar / ocultar contraseña */
 function togglePassword(inputId, btn){
   const inp = document.getElementById(inputId);
   if (!inp) return;
@@ -765,7 +765,6 @@ function togglePassword(inputId, btn){
     btn.textContent = '👁️';
     btn.setAttribute('aria-label','Mostrar contraseña');
   }
-  // Mantener el foco en el input para no interrumpir la escritura
   inp.focus();
 }
 
@@ -778,7 +777,6 @@ function fillProfessorLogin(){
 }
 
 function doLogout(){
-  // FIX Bug 3: cerrar TODOS los listeners antes de signOut
   if (cfgUnsub){ cfgUnsub(); cfgUnsub = null; }
   if (authUnsub){ authUnsub(); authUnsub = null; }
   if (profUnsubscribe){ profUnsubscribe(); profUnsubscribe = null; }
@@ -839,13 +837,27 @@ function esAlternativo(){
   return !!(m && especialesCache && Object.prototype.hasOwnProperty.call(especialesCache, m));
 }
 function minutosAlt(){ return especialesCache[matKey()] || 120; }
-function ventanaAlt(i){
+
+/* Ventana (24 h) del día i para una matrícula.
+   Prioridad: horario personalizado del ejercicio → horario global + i días. */
+function ventanaAltPara(matricula, i){
+  const mat = (matricula || '').toUpperCase();
+  const ov = cfgCache.altInicioPorEjercicio
+    && cfgCache.altInicioPorEjercicio[mat]
+    && cfgCache.altInicioPorEjercicio[mat][i];
+  if (ov && ov.fecha){
+    const start = new Date(`${ov.fecha}T${ov.hora || '09:00'}:00-06:00`).getTime();
+    if (!isNaN(start)) return { start, end: start + 86400000, origen: 'personalizado' };
+  }
   const ini = cfgCache.altInicio;
-  if(!ini || !ini.fecha) return null;
-  const hora = ini.hora || '09:00';
-  const start = new Date(`${ini.fecha}T${hora}:00-06:00`).getTime() + i*86400000;
-  return { start, end: start + 86400000 };
+  if (!ini || !ini.fecha) return null;
+  const base = new Date(`${ini.fecha}T${ini.hora || '09:00'}:00-06:00`).getTime();
+  if (isNaN(base)) return null;
+  const start = base + i * 86400000;
+  return { start, end: start + 86400000, origen: 'global' };
 }
+function ventanaAlt(i){ return ventanaAltPara(matKey(), i); }
+
 function fechaLegible(ms){
   return new Date(ms).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',weekday:'long',day:'numeric',month:'long'});
 }
@@ -865,6 +877,7 @@ function estadoEjercicio(ex){
     if(ini && ahora >= limite) return {estado:'cerrado', texto:'⛔ Se agotó el tiempo de este ejercicio.'};
     return {estado:'abierto', restanteMs: Math.min(v.end, limite) - ahora};
   }
+  /* Modo normal: todos los ejercicios abiertos durante la duración configurada */
   return {estado:'abierto'};
 }
 function firmaEstados(){ return EXAM.exercises.map(ex=>estadoEjercicio(ex).estado).join(','); }
@@ -974,7 +987,6 @@ async function initStudentExam(){
   if(cfgCache.examenCerrado) cerrarPorDocente();
 }
 
-/* FIX Bug 4: cerrar el listener anterior antes de crear uno nuevo. */
 function listenAuthorization(){
   if (authUnsub){ authUnsub(); authUnsub = null; }
   authUnsub = FB.db.collection(examConfig.collection).doc(STATE.examDocId).onSnapshot(snap => {
@@ -1060,8 +1072,20 @@ function renderItem(item){
   return `<div class="item" data-id="${item.id}"><div class="item-header"><span class="item-label">${item.label} <span class="pts">· ${item.pts} pts</span></span></div>${showPrompt?`<div class="item-prompt">${item.prompt||''}</div>`:''}${showDisplayMath?`<div style="text-align:center;background:var(--fondoclaro);padding:8px;margin:6px 0">\\[${item.displayMath}\\]</div>`:''}${body}<div class="explanation" id="expl-${item.id}"><span class="label">Explicación</span><div>${item.explanation||''}</div></div></div>`;
 }
 function renderMC(item){return `<div class="options" data-id="${item.id}">${item.options.map((opt,i)=>`<label class="option ${STATE.answers[item.id]===i?'selected':''}" data-i="${i}"><input type="radio" name="mc-${item.id}" value="${i}" ${STATE.answers[item.id]===i?'checked':''}><span class="letter">${String.fromCharCode(97+i)})</span><span class="text">${opt}</span></label>`).join('')}</div>`}
-function renderTF(item){const a=STATE.answers[item.id];return `<div class="tf-options" data-id="${item.id}" style="margin-top:10px;display:flex;gap:10px"><button class="btn ${a===true?'btn-success':''}" style="flex:1" data-v="true" onclick="setStateTF('${item.id}',true,this)">✓ Verdadero</button><button class="btn ${a===false?'btn-danger':''}" style="flex:1" data-v="false" onclick="setStateTF('${item.id}',false,this)">✗ Falso</button></div>`}
-function setStateTF(id,v,btn){if(STATE.submitted)return;STATE.answers[id]=v;const wrap=btn.parentElement;wrap.querySelectorAll('button').forEach(b=>{b.classList.remove('btn-success','btn-danger')});btn.classList.add(v?'btn-success':'btn-danger');saveProgress(false);updateProgress()}
+function renderTF(item){
+  const a=STATE.answers[item.id];
+  return `<div class="tf-options" data-id="${item.id}" style="margin-top:10px;display:flex;gap:10px">
+    <button class="btn ${a===true?'tf-sel':''}" style="flex:1" data-v="true" onclick="setStateTF('${item.id}',true,this)">✓ Verdadero</button>
+    <button class="btn ${a===false?'tf-sel':''}" style="flex:1" data-v="false" onclick="setStateTF('${item.id}',false,this)">✗ Falso</button>
+  </div>`;
+}
+function setStateTF(id,v,btn){
+  if(STATE.submitted)return;
+  STATE.answers[id]=v;
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('tf-sel'));
+  btn.classList.add('tf-sel');
+  saveProgress(false);updateProgress();
+}
 function renderFB(item){
   let prompt=item.prompt;
   prompt=prompt.replace(/\[\s*blank:([a-zA-Z0-9_]+)\s*\]/g,(m,key)=>{
@@ -1456,9 +1480,7 @@ function downloadExamPDF(){
 }
 
 /* ============================================================
-   ELIMINAR REGISTRO (invocado desde el panel del docente)
-   FIX Bug 1 + Bug 7: distingue errores de Firestore y aplica
-   remoción optimista para feedback inmediato.
+   ELIMINAR REGISTRO (panel del docente)
    ============================================================ */
 async function deleteRecord(examId, ev){
   if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
@@ -1477,13 +1499,9 @@ async function deleteRecord(examId, ev){
 
   try{
     await FB.db.collection(examConfig.collection).doc(examId).delete();
-
-    // Remoción optimista: la fila desaparece ya, y el snapshot de Firestore
-    // reconciliará después con el estado real del servidor.
     allStudentExams = allStudentExams.filter(e => e.id !== examId);
     renderStudentsList();
     renderStats();
-
     toast('✓ Registro eliminado','success');
   }catch(e){
     console.error('[deleteRecord]', e);
@@ -1498,14 +1516,15 @@ async function deleteRecord(examId, ev){
   }
 }
 </script>
+
 <script>
 /* ============================================================
-   PROFESSOR DASHBOARD
+   PANEL DOCENTE
    ============================================================ */
 
 function loadProfessorData(){
   if(FIREBASE_ENABLED){
-    if(profUnsubscribe) profUnsubscribe();          // FIX: cerrar listener anterior
+    if(profUnsubscribe) profUnsubscribe();
     profUnsubscribe = FB.db.collection(examConfig.collection).onSnapshot(snap=>{
       allStudentExams = snap.docs.map(d=>({id:d.id, ...d.data()}));
       renderStudentsList();
@@ -1572,22 +1591,21 @@ function switchProfTab(tab){
 
 /* ============================================================
    CONFIGURACIÓN DEL EXAMEN (docente)
-   FIX Bug 2: renderStats() también se refresca al cambiar config.
-   FIX extra: cfgProfUnsub evita apilar listeners.
    ============================================================ */
 function loadExamConfig(){
   if(!FIREBASE_ENABLED) return;
-  if(cfgProfUnsub) cfgProfUnsub();                 // cerrar listener anterior
+  if(cfgProfUnsub) cfgProfUnsub();
   cfgProfUnsub = FB.db.collection("config").doc(examConfig.examId)
     .onSnapshot(doc=>{
       const cfg = doc.exists ? doc.data() : {};
+      cfgCache = cfg;
       especialesCache = cfg.especiales || {};
       if(cfg.defaultDurationMinutes != null){
         document.getElementById('durSlider').value = cfg.defaultDurationMinutes;
         updateDurDisplay();
       }
-      driveAbierto         = cfg.evidenciasAbiertas !== false;
-      examenCerradoPanel   = cfg.examenCerrado === true;
+      driveAbierto       = cfg.evidenciasAbiertas !== false;
+      examenCerradoPanel = cfg.examenCerrado === true;
       renderDriveStatus();
       renderExamenEstado();
       if(!especialesLoaded){
@@ -1601,7 +1619,7 @@ function loadExamConfig(){
       }
       renderEspecialesLista();
       renderStudentsList();
-      renderStats();                                // 👈 FIX Bug 2
+      renderStats();
     });
 }
 
@@ -1625,7 +1643,9 @@ async function saveDefaultDuration(){
   }
 }
 
-/* MODO ALTERNATIVO (docente) */
+/* ============================================================
+   MODO ALTERNATIVO (docente): lista de alumnos y horario por ejercicio
+   ============================================================ */
 function renderEspecialesLista(){
   const c=document.getElementById('especialesLista');
   const entradas=Object.entries(especialesCache);
@@ -1633,8 +1653,52 @@ function renderEspecialesLista(){
     c.innerHTML='<p style="color:var(--muted);font-size:.85rem">Sin alumnos en modo alternativo.</p>';
     return;
   }
-  c.innerHTML='<table class="stud-table"><thead><tr><th>Matrícula</th><th>Minutos por ejercicio</th></tr></thead><tbody>'+
-    entradas.map(([m,min])=>`<tr><td>${m}</td><td>${min}</td></tr>`).join('')+'</tbody></table>';
+  const horaGlobal  = (cfgCache.altInicio && cfgCache.altInicio.hora)  || '09:00';
+  const fechaGlobal = (cfgCache.altInicio && cfgCache.altInicio.fecha) || '';
+
+  let html='';
+  entradas.forEach(([mat,min])=>{
+    const overrides=(cfgCache.altInicioPorEjercicio && cfgCache.altInicioPorEjercicio[mat]) || {};
+    html+=`<div class="alt-card" data-mat="${mat}">
+      <div class="alt-card-head">
+        <strong>${mat}</strong>
+        <span style="color:var(--muted);font-size:.82rem">${min} min por ejercicio</span>
+      </div>
+      <table class="alt-ej-table"><thead>
+        <tr><th>Ejercicio</th><th>Fecha</th><th>Hora</th><th>Origen</th><th>Acciones</th></tr>
+      </thead><tbody>`;
+    for(let i=0;i<4;i++){
+      const ov=overrides[i];
+      let fechaVal, horaVal, origen;
+      if(ov && ov.fecha){
+        fechaVal=ov.fecha; horaVal=ov.hora||horaGlobal; origen='✏️ Personalizado';
+      } else if(fechaGlobal){
+        const d=new Date(`${fechaGlobal}T${horaGlobal}:00-06:00`);
+        d.setDate(d.getDate()+i);
+        fechaVal=new Date(d.getTime()-6*3600000).toISOString().slice(0,10);
+        horaVal=horaGlobal; origen=`🔁 Global +${i} día(s)`;
+      } else {
+        fechaVal=''; horaVal=horaGlobal; origen='—';
+      }
+      html+=`<tr>
+        <td><strong>Ej. ${i+1}</strong></td>
+        <td><input type="date" id="alt-ej-${mat}-${i}-fecha" value="${fechaVal}"></td>
+        <td><input type="time" id="alt-ej-${mat}-${i}-hora" value="${horaVal}"></td>
+        <td style="font-size:.78rem;color:var(--muted)">${origen}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sm btn-outline" onclick="habilitarAhora('${mat}',${i})" title="Poner fecha y hora actuales">▶ Ahora</button>
+          ${ov?`<button class="btn btn-sm btn-danger" onclick="quitarOverride('${mat}',${i})" title="Volver al cálculo global">↺ Quitar</button>`:''}
+        </td>
+      </tr>`;
+    }
+    html+=`</tbody></table>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-success" onclick="guardarAltInicios('${mat}')">💾 Guardar horarios</button>
+        <button class="btn btn-sm btn-outline" onclick="abrirTodosHoy('${mat}')">⚡ Abrir los 4 hoy</button>
+      </div>
+    </div>`;
+  });
+  c.innerHTML=html;
 }
 
 async function saveEspeciales(){
@@ -1645,20 +1709,19 @@ async function saveEspeciales(){
     const mat=(partes[0]||'').toUpperCase();
     if(!mat) continue;
     const min=parseInt(partes[1]||'120',10);
-    if(isNaN(min) || min<1 || min>360){
+    if(isNaN(min)||min<1||min>360){
       toast(`Minutos inválidos para ${mat}: usa un valor de 1 a 360`,'error'); return;
     }
     especiales[mat]=min;
   }
   const fecha=document.getElementById('altFecha').value;
   const hora =document.getElementById('altHora').value||'09:00';
-  if(!fecha){ toast('Indica la fecha de inicio del modo alternativo','error'); return; }
+  if(!fecha){ toast('Indica la fecha de inicio global del modo alternativo','error'); return; }
   if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return; }
-
   try{
-    // FIX Bug 5: una sola escritura atómica (antes había set({}, merge) + update).
-    await FB.db.collection("config").doc(examConfig.examId)
-      .set({ especiales, altInicio:{fecha, hora} }, { merge:true });
+    const ref=FB.db.collection("config").doc(examConfig.examId);
+    await ref.set({}, {merge:true});                          // asegura que el documento exista
+    await ref.update({ especiales, altInicio:{fecha, hora} }); // reemplaza la lista (quita alumnos borrados)
     toast(`✓ Modo alternativo guardado (${Object.keys(especiales).length} alumno(s))`,'success');
   }catch(e){
     console.error('[saveEspeciales]', e);
@@ -1666,6 +1729,80 @@ async function saveEspeciales(){
       ? 'Firestore rechazó la escritura. Revisa reglas de config.'
       : e.message),'error');
   }
+}
+
+/* Rellena los inputs con la fecha de hoy y la hora actual (no guarda aún). */
+function habilitarAhora(mat,i){
+  const matU=(mat||'').toUpperCase();
+  const ahora=new Date();
+  const hh=String(ahora.getHours()).padStart(2,'0');
+  const mm=String(ahora.getMinutes()).padStart(2,'0');
+  const f=document.getElementById(`alt-ej-${matU}-${i}-fecha`);
+  const h=document.getElementById(`alt-ej-${matU}-${i}-hora`);
+  if(f) f.value=todayMX();
+  if(h) h.value=`${hh}:${mm}`;
+  toast(`Ejercicio ${i+1} de ${matU} → hoy ${hh}:${mm}. Pulsa "Guardar horarios".`,'warning');
+}
+
+/* Quita el horario personalizado de un ejercicio: vuelve al cálculo global. */
+function quitarOverride(mat,i){
+  const matU=(mat||'').toUpperCase();
+  if(!confirm(`¿Quitar el horario personalizado del ejercicio ${i+1} de ${matU}? Volverá al cálculo global.`)) return;
+  const current=cfgCache.altInicioPorEjercicio||{};
+  const delAlumno={...(current[matU]||{})};
+  delete delAlumno[i];
+  const updated={...current,[matU]:delAlumno};
+  guardarAltIniciosDatos(updated, `Horario de ${matU} restablecido`);
+}
+
+/* Lee los 4 inputs del alumno y guarda sus horarios personalizados. */
+async function guardarAltInicios(mat){
+  const matU=(mat||'').toUpperCase();
+  if(!/^[A-Z0-9\-_]+$/.test(matU)){
+    toast('La matrícula contiene caracteres no permitidos.','error'); return;
+  }
+  const overrides={};
+  for(let i=0;i<4;i++){
+    const f=document.getElementById(`alt-ej-${matU}-${i}-fecha`)?.value;
+    const h=document.getElementById(`alt-ej-${matU}-${i}-hora`)?.value||'09:00';
+    if(f) overrides[i]={fecha:f,hora:h};
+  }
+  const current=cfgCache.altInicioPorEjercicio||{};
+  const updated={...current,[matU]:overrides};
+  await guardarAltIniciosDatos(updated, `Horarios guardados para ${matU}`);
+}
+
+/* Escritura atómica: reemplaza todo el mapa (así sí se pueden quitar entradas). */
+async function guardarAltIniciosDatos(updatedAll, okMsg){
+  if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return; }
+  try{
+    const ref=FB.db.collection("config").doc(examConfig.examId);
+    await ref.set({}, {merge:true});
+    await ref.update({ altInicioPorEjercicio: updatedAll });
+    toast('✓ '+okMsg,'success');
+  }catch(e){
+    console.error('[guardarAltIniciosDatos]', e);
+    toast('Error al guardar: '+(e.code==='permission-denied'
+      ? 'Firestore rechazó la escritura. Revisa reglas de config.'
+      : e.message),'error');
+  }
+}
+
+/* Pone los 4 ejercicios del alumno a partir de ahora (no guarda aún). */
+function abrirTodosHoy(mat){
+  const matU=(mat||'').toUpperCase();
+  if(!confirm(`¿Abrir los 4 ejercicios de ${matU} a partir de AHORA?\n\nCada ejercicio tendrá su cronómetro de ${especialesCache[matU]||120} min desde que el alumno lo abra.`)) return;
+  const ahora=new Date();
+  const hh=String(ahora.getHours()).padStart(2,'0');
+  const mm=String(ahora.getMinutes()).padStart(2,'0');
+  const hoy=todayMX();
+  for(let i=0;i<4;i++){
+    const f=document.getElementById(`alt-ej-${matU}-${i}-fecha`);
+    const h=document.getElementById(`alt-ej-${matU}-${i}-hora`);
+    if(f) f.value=hoy;
+    if(h) h.value=`${hh}:${mm}`;
+  }
+  toast(`Los 4 ejercicios de ${matU} → hoy ${hh}:${mm}. Pulsa "Guardar horarios" para confirmar.`,'warning');
 }
 
 /* CERRAR EXAMEN (docente) */
@@ -1683,39 +1820,37 @@ async function toggleExamen(){
     : '¿Reabrir el examen? Los alumnos podrán seguir contestando si su tiempo lo permite.';
   if(!confirm(msg)) return;
   try{
-    await FB.db.collection("config").doc(examConfig.examId)
-      .set({examenCerrado:nuevo},{merge:true});
+    await FB.db.collection("config").doc(examConfig.examId).set({examenCerrado:nuevo},{merge:true});
     toast(nuevo?'✓ Examen cerrado':'✓ Examen reabierto','success');
   }catch(e){toast('Error: '+e.message,'error')}
 }
 
 /* EVIDENCIAS EN DRIVE (docente) */
 function renderDriveStatus(){
-  document.getElementById('driveStatus').textContent = 'Estado: ' + (driveAbierto ? '🟢 Abierta' : '🔴 Cerrada');
-  const b = document.getElementById('btnDriveToggle');
-  b.textContent = driveAbierto ? 'Cerrar recepción de evidencias' : 'Reabrir recepción de evidencias';
-  b.className = 'btn btn-sm ' + (driveAbierto ? 'btn-danger' : 'btn-success');
+  document.getElementById('driveStatus').textContent='Estado: '+(driveAbierto?'🟢 Abierta':'🔴 Cerrada');
+  const b=document.getElementById('btnDriveToggle');
+  b.textContent=driveAbierto?'Cerrar recepción de evidencias':'Reabrir recepción de evidencias';
+  b.className='btn btn-sm '+(driveAbierto?'btn-danger':'btn-success');
 }
 async function toggleDriveReception(){
   if(!FIREBASE_ENABLED){toast('Modo demo: no disponible','warning');return}
-  const nuevo = !driveAbierto;
-  const msg = nuevo
+  const nuevo=!driveAbierto;
+  const msg=nuevo
     ? '¿Reabrir la recepción de evidencias? Los alumnos podrán enviar archivos de nuevo.'
     : '¿Cerrar la recepción de evidencias? Los alumnos ya no podrán enviar archivos.';
   if(!confirm(msg)) return;
   try{
-    const idToken = await FB.auth.currentUser.getIdToken();
-    const res = await fetch(examConfig.driveEndpoint, {
+    const idToken=await FB.auth.currentUser.getIdToken();
+    const res=await fetch(examConfig.driveEndpoint,{
       method:"POST",
-      headers:{ "Content-Type":"text/plain;charset=utf-8" },
-      body: JSON.stringify({ action:"setStatus", idToken, abierto: nuevo })
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"setStatus",idToken,abierto:nuevo})
     });
-    const j = await res.json();
+    const j=await res.json();
     if(!j.ok) throw new Error(j.error);
-    await FB.db.collection("config").doc(examConfig.examId)
-      .set({evidenciasAbiertas:nuevo},{merge:true});
-    toast(nuevo ? '✓ Recepción reabierta' : '✓ Recepción cerrada', 'success');
-  }catch(e){ toast('Error: ' + e.message, 'error'); }
+    await FB.db.collection("config").doc(examConfig.examId).set({evidenciasAbiertas:nuevo},{merge:true});
+    toast(nuevo?'✓ Recepción reabierta':'✓ Recepción cerrada','success');
+  }catch(e){ toast('Error: '+e.message,'error'); }
 }
 
 /* ============================================================
@@ -1732,7 +1867,7 @@ function reviewStudent(examId){
       detail+=`<div class="item-review"><span>${it.id} (${it.pts} pts)</span><span class="${it.correct?'ok':'bad'}">${it.correct?'✓':'✗'}</span></div>`;
     });
   });
-  const evidence = ex.evidencias
+  const evidence=ex.evidencias
     ? ex.evidencias.map(e=>`<a href="${e.url}" target="_blank" style="display:inline-block;padding:4px 10px;background:var(--fondoclaro);border-radius:4px;margin:2px;text-decoration:none;color:var(--institucional);font-size:.82rem">📄 ${e.nombre}</a>`).join('')
     : '<p style="color:var(--muted)">Sin evidencia</p>';
   document.getElementById('resultsModal').innerHTML=`<h2>📝 Revisión: ${ex.nombre||'—'}</h2><div class="sub">Matrícula: ${ex.matricula||'—'} · Grupo: ${ex.grupo||'—'}</div><div class="score-display"><div><span class="big-score">${s.total}</span><span class="max-score">/100</span></div></div><div class="results-section"><h3>Detalle</h3>${detail}</div><div class="results-section"><h3>📎 Evidencia (Drive)</h3>${evidence}</div><div class="results-section"><h3>Comentarios</h3><textarea id="revComments" style="width:100%;min-height:80px;padding:10px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit" placeholder="Comentarios para el alumno...">${ex.comentarios||''}</textarea></div><div class="results-actions"><button class="btn btn-outline" onclick="closeResults()">Cerrar</button><button class="btn btn-success" onclick="authorizeStudent('${ex.id}')">✓ Autorizar</button><button class="btn btn-danger" onclick="rejectStudent('${ex.id}')">✗ Rechazar</button></div>`;
@@ -1907,18 +2042,17 @@ function renderStats(){
   `;
 }
 
-/* NUEVO: refresco manual por si el snapshot se cae o el docente quiere forzar. */
 async function refreshProfData(){
   if(!FIREBASE_ENABLED){ toast('Modo demo: sin datos remotos','warning'); return; }
   try{
-    const snap = await FB.db.collection(examConfig.collection).get();
-    allStudentExams = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    const snap=await FB.db.collection(examConfig.collection).get();
+    allStudentExams=snap.docs.map(d=>({id:d.id,...d.data()}));
     renderStudentsList();
     renderStats();
     toast('✓ Datos actualizados','success');
   }catch(e){
     console.error('[refreshProfData]', e);
-    toast('Error al refrescar: ' + e.message, 'error');
+    toast('Error al refrescar: '+e.message,'error');
   }
 }
 
@@ -1939,14 +2073,13 @@ function generateCSV(){
   toast('📋 CSV descargado','success');
 }
 
-/* FIX: tabla solo con enviados (antes mezclaba enviados + en_progreso con el promedio). */
 function generateStatsPDF(){
   if(!allStudentExams.length){toast('Sin datos','warning');return}
-  const enviados = allStudentExams.filter(e=>e.estado!=='en_progreso');
-  const scores   = enviados.map(e=>e.puntajeAuto||0);
-  const avg      = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
-  const approved = scores.filter(s=>s>=70).length;
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+  const enviados=allStudentExams.filter(e=>e.estado!=='en_progreso');
+  const scores=enviados.map(e=>e.puntajeAuto||0);
+  const avg=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'—';
+  const approved=scores.filter(s=>s>=70).length;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
     body{font-family:Georgia,serif;padding:30px;color:#23466E}
     h1{text-align:center}
     table{width:100%;border-collapse:collapse;margin:20px 0}
@@ -1980,7 +2113,7 @@ function generateStatsPDF(){
 }
 
 /* ============================================================
-   REFERENCE
+   FORMULARIO (referencia)
    ============================================================ */
 function openReference(){
   document.getElementById('refModal').innerHTML=`<h2>📖 Formulario Rápido · Cálculo Integral</h2><button class="btn btn-outline btn-sm" onclick="closeReference()" style="float:right">✕</button>
@@ -2011,21 +2144,16 @@ function openReference(){
 function closeReference(){document.getElementById('refOverlay').classList.remove('show')}
 
 /* ============================================================
-   PANEL DOCENTE (modo demo)
-   FIX Bug 6: en producción (Firebase activo) NO se puede ascender
-   a "docente" con la contraseña local. Solo inicio de sesión real.
+   PANEL DOCENTE (demo)
+   En producción (Firebase activo) solo cuenta el inicio de sesión real.
    ============================================================ */
 function openProfessorPanel(){
   if(isProfessor) return;
-
-  // En producción: exigir autenticación real con la cuenta del docente.
   if(FIREBASE_ENABLED){
     toast('Inicia sesión con la cuenta del docente para acceder al panel.','warning');
     doLogout();
     return;
   }
-
-  // Solo en modo demo (sin Firebase) se permite la contraseña local.
   const pass=prompt('Contraseña del docente (demo):');
   if(pass==='cerda2025'){
     isProfessor=true;
