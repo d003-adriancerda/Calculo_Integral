@@ -308,7 +308,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       </div>
       <div class="form-group">
         <label>Grupo</label>
-        <select id="regGroup"><option>2-A</option><option>2-B</option><option>2-C</option><option>Otro</option></select>
+        <select id="regGroup"><option>4-A</option><option>4-B</option><option>4-C</option><option>Otro</option></select>
       </div>
       <div class="form-group">
         <label>Contraseña (clave del examen)</label>
@@ -331,14 +331,14 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
     <div class="container">
       <div class="brand-block">
         <div class="uni">UNIVERSIDAD INTERCULTURAL PARA LA IGUALDAD</div>
-        <div class="program">Ingeniería en Programación e Innovación Digital</div>
-        <div class="exam">EXAMEN FINAL · Cálculo Integral</div>
+        <div class="program">Licenciatura en Programación e Innovación Digital</div>
+        <div class="exam">EXAMEN FINAL ·Unidad de Aprendizaje · Cálculo Integral</div>
       </div>
       <div class="header-tools">
         <div class="timer-box" id="timerBox">
           <div><div class="label" id="timerLabel">Tiempo restante</div><div class="time" id="timerDisplay">--:--</div></div>
         </div>
-        <button class="btn-ref hidden" id="btnRef" onclick="openReference()">📖 Referencia</button>
+        <button class="btn-ref hidden" id="btnRef" onclick="openReference()">📖 Formulario</button>
         <button class="btn-prof hidden" id="btnProf" onclick="openProfessorPanel()">🔐 Panel Docente</button>
         <button class="btn-logout" id="btnLogout" onclick="doLogout()">Salir</button>
       </div>
@@ -369,7 +369,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       </section>
 
       <div class="instructions">
-        <strong>Instrucciones.</strong> Resuelve cada ítem. Justifica cuando se solicite. <strong>Tu trabajo se auto-evalúa al enviar; sube evidencia (PDF o fotos de tu cuaderno, máximo 4 archivos) para la revisión final del Dr. Cerda R.</strong>
+        <strong>Instrucciones.</strong> Resuelve cada ejercicio. Justifica cuando se solicite. <strong>Tu examen se auto-evalúa al enviar; sube tus procedimientos como evidencia (PDF o fotos de tu cuaderno, máximo 4 archivos, un archivo por ejercicio) para la revisión final de tu maestro el Dr. J. Adrián Cerda R.</strong>
       </div>
 
       <div class="progress-strip">
@@ -382,8 +382,8 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
       <div id="exercisesContainer"></div>
 
       <section class="evidence-card">
-        <h2>📎 Evidencia del Solucionario</h2>
-        <p class="desc">Sube tu procedimiento completo en <strong>PDF</strong> o <strong>fotos de tu cuaderno</strong>. Máximo <strong>4 archivos</strong> en total. Usa el botón <strong>Enviar evidencia</strong> para mandarlos al docente.</p>
+        <h2>📎 Evidencia del Procedimiento-Solucionario de este ejercicio</h2>
+        <p class="desc">Sube tu procedimiento completo de este ejercicio en <strong>PDF</strong> o <strong>imagen-foto de tu cuaderno</strong>. Máximo <strong>1 archivo por ejercicio</strong> en total. Usa el botón <strong>Enviar evidencia</strong> para mandarlos al docente.</p>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
           <div class="icon">📤</div>
           <div class="text">Arrastra archivos o haz clic para seleccionar</div>
@@ -396,7 +396,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
           <span style="font-size:.82rem;color:var(--muted)">Solo se envían los archivos nuevos.</span>
         </div>
         <div class="evidence-note hidden" id="driveClosedNote">🔒 La recepción de evidencias está cerrada por el docente.</div>
-        <div class="evidence-note">⚠️ La calificación final requiere autorización del Dr. Cerda R.</div>
+        <div class="evidence-note">⚠️ La calificación final requiere autorización de tu maestro el Dr. Adrián Cerda R.</div>
       </section>
 
       <div class="submit-bar">
@@ -557,44 +557,44 @@ const EXAM = {
       id:1, title:"Ejercicio 1 · Integración de funciones algebraicas", points:25,
       intro:"Aplica las reglas básicas de integración de potencias.",
       items:[
-        {id:"1.1",type:"mc",pts:5,label:"1.1 (Opción múltiple)",prompt:"La primitiva de \\(\\displaystyle\\int 8x^3\\,dx\\) es:",options:["\\(8x^4+C\\)","\\(2x^4+C\\)","\\(24x^2+C\\)","\\(\\dfrac{8x^4}{3}+C\\)"],answer:1,explanation:"\\(\\int 8x^3\\,dx=8\\cdot\\dfrac{x^4}{4}+C=2x^4+C\\)."},
+        {id:"1.1",type:"mc",pts:5,label:"1.1 (Opción múltiple)",prompt:"La primitiva o antiderivada de \\(\\displaystyle\\int 8x^3\\,dx\\) es:",options:["\\(8x^4+C\\)","\\(2x^4+C\\)","\\(24x^2+C\\)","\\(\\dfrac{8x^4}{3}+C\\)"],answer:1,explanation:"\\(\\int 8x^3\\,dx=8\\cdot\\dfrac{x^4}{4}+C=2x^4+C\\)."},
         {id:"1.2",type:"mc",pts:5,label:"1.2 (Opción múltiple)",prompt:"Al integrar \\(\\displaystyle\\int -9x^2\\,dx\\) se obtiene:",options:["\\(-3x^3+C\\)","\\(-9x^3+C\\)","\\(-18x+C\\)","\\(-\\dfrac{9x^3}{3}+C\\)"],answer:0,explanation:"\\(\\int -9x^2\\,dx=-3x^3+C\\)."},
-        {id:"1.3",type:"fb",pts:5,label:"1.3 (Completar palabras)",prompt:"Para integrar \\(\\displaystyle\\int \\frac{6}{x^3}\\,dx\\) se reescribe como \\(\\displaystyle\\int 6x^{n}\\,dx\\). El exponente \\(n=\\) [blank:exp]. El resultado es [blank:res] \\(+C\\).",blanks:[{key:"exp",label:"(a)",placeholder:"exponente",accept:["-3","- 3"]},{key:"res",label:"(b)",placeholder:"resultado",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2","\\frac{-3}{x^2}","\\dfrac{-3}{x^2}"]}],explanation:"\\(\\dfrac{6}{x^3}=6x^{-3}\\). \\(\\int 6x^{-3}\\,dx=-3x^{-2}+C\\)."},
-        {id:"1.4",type:"tf",pts:5,label:"1.4 (Falso/Verdadero)",prompt:"\\(\\displaystyle\\int 4\\sqrt[3]{x}\\,dx = 3x^{4/3}+C\\).",answer:true,explanation:"\\(\\sqrt[3]{x}=x^{1/3}\\). \\(4\\cdot\\dfrac{3}{4}x^{4/3}=3x^{4/3}+C\\)."},
+        {id:"1.3",type:"fb",pts:5,label:"1.3 (Completar)",prompt:"Para integrar \\(\\displaystyle\\int \\frac{6}{x^3}\\,dx\\) se reescribe como \\(\\displaystyle\\int 6x^{n}\\,dx\\). El exponente \\(n=\\) [blank:exp]. El resultado es [blank:res] \\(+C\\).",blanks:[{key:"exp",placeholder:"exponente",accept:["-3","- 3"]},{key:"res",placeholder:"resultado",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2","\\frac{-3}{x^2}","\\dfrac{-3}{x^2}"]}],explanation:"\\(\\dfrac{6}{x^3}=6x^{-3}\\). \\(\\int 6x^{-3}\\,dx=-3x^{-2}+C\\)."},
+        {id:"1.4",type:"tf",pts:5,label:"1.4 (Falso/Verdadero)",prompt:"\\(\\displaystyle\\int 4\\sqrt[3]{x}\\,dx = 4x^{4/3}+C\\).",answer:false,explanation:"\\(\\sqrt[3]{x}=x^{1/3}\\). \\(4\\cdot\\dfrac{3}{4}x^{4/3}=3x^{4/3}+C\\)."},
         {id:"1.5",type:"fs",pts:5,label:"1.5 (Encuentra el paso que falta)",prompt:"Completa:",displayMath:"\\int \\left(8x^3-9x^2+6x^{-3}-4x^{1/3}\\right)dx = 2x^4-3x^3+[blank]-3x^{4/3}+C.",accept:["-3x^{-2}","-3x^-2","-3x-2","-3x^(-2)","-3/x^2"],explanation:"\\(\\int 6x^{-3}\\,dx=-3x^{-2}\\)."}
       ]
     },
     {
       id:2, title:"Ejercicio 2 · Sumas de Riemann", points:25,
-      intro:"Sea \\(f(x)=x^2+1\\) en \\([0,2]\\) con \\(n=4\\) subintervalos.", viz:"riemann",
+      intro:"Calcula la suma de Riemann de \\(f(x)=x^2+1\\) en \\([0,2]\\) con \\(n=4\\) subintervalos.", viz:"riemann",
       items:[
-        {id:"2.1",type:"mc",pts:5,label:"2.1",prompt:"La amplitud \\(\\Delta x\\) es:",options:["\\(0.25\\)","\\(0.5\\)","\\(1\\)","\\(2\\)"],answer:1,explanation:"\\(\\Delta x=\\dfrac{2-0}{4}=0.5\\)."},
-        {id:"2.2",type:"ord",pts:5,label:"2.2 (Ordenar)",prompt:"Ordena los pasos para la suma de Riemann (1-4):",steps:["Evaluar \\(f\\) en cada extremo derecho.","Multiplicar cada altura por \\(\\Delta x\\) y sumar.","Calcular \\(\\Delta x=\\dfrac{b-a}{n}\\).","Determinar los extremos derechos \\(x_i\\)."],answer:[3,4,1,2],explanation:"Orden: 1) calcular Δx; 2) determinar los extremos x_i; 3) evaluar f en cada extremo; 4) multiplicar por Δx y sumar."},
-        {id:"2.3",type:"mc",pts:5,label:"2.3",prompt:"Los extremos derechos son:",options:["\\(0.5,1,1.5,2\\)","\\(0,0.5,1,1.5\\)","\\(0.25,0.75,1.25,1.75\\)","\\(1,2,3,4\\)"],answer:0,explanation:"\\(x_i=0+i\\cdot0.5\\)."},
-        {id:"2.4",type:"mat",pts:5,label:"2.4 (Emparejamiento)",prompt:"Empareja cada \\(x_i\\) con \\(f(x_i)\\):",left:[{key:"x1",label:"\\(x_1=0.5\\)"},{key:"x2",label:"\\(x_2=1.0\\)"},{key:"x3",label:"\\(x_3=1.5\\)"},{key:"x4",label:"\\(x_4=2.0\\)"}],right:[{key:"a",label:"\\(5\\)"},{key:"b",label:"\\(1.25\\)"},{key:"c",label:"\\(2\\)"},{key:"d",label:"\\(3.25\\)"}],answer:{x1:"b",x2:"c",x3:"d",x4:"a"},explanation:"\\(f(0.5)=1.25\\), \\(f(1)=2\\), \\(f(1.5)=3.25\\), \\(f(2)=5\\)."},
+        {id:"2.1",type:"mc",pts:5,label:"2.1",prompt:"En este ejercicio la amplitud \\(\\Delta x\\) es:",options:["\\(0.25\\)","\\(0.5\\)","\\(1\\)","\\(2\\)"],answer:1,explanation:"\\(\\Delta x=\\dfrac{2-0}{4}=0.5\\)."},
+        {id:"2.2",type:"ord",pts:5,label:"2.2 (Ordenar)",prompt:"Ordena los pasos a seguir para obtener la suma de Riemann (1-4):",steps:["Evaluar \\(f\\) en cada extremo derecho.","Multiplicar cada altura por \\(\\Delta x\\) y sumar.","Calcular \\(\\Delta x=\\dfrac{b-a}{n}\\).","Determinar los extremos derechos \\(x_i\\)."],answer:[3,4,1,2],explanation:"Orden: 1) calcular Δx; 2) determinar los extremos x_i; 3) evaluar f en cada extremo; 4) multiplicar por Δx y sumar."},
+        {id:"2.3",type:"mc",pts:5,label:"2.3",prompt:"Los extremos derechos o etiquetas de cada subintervalo de la partición son:",options:["\\(0.5,1,1.5,2\\)","\\(0,0.5,1,1.5\\)","\\(0.25,0.75,1.25,1.75\\)","\\(1,2,3,4\\)"],answer:0,explanation:"\\(x_i=0+i\\cdot0.5\\)."},
+        {id:"2.4",type:"mat",pts:5,label:"2.4 (Emparejamiento)",prompt:"Empareja cada etiqueta \\(x_i\\) con su respectiva \\(f(x_i)\\):",left:[{key:"x1",label:"\\(x_1=0.5\\)"},{key:"x2",label:"\\(x_2=1.0\\)"},{key:"x3",label:"\\(x_3=1.5\\)"},{key:"x4",label:"\\(x_4=2.0\\)"}],right:[{key:"a",label:"\\(5\\)"},{key:"b",label:"\\(1.25\\)"},{key:"c",label:"\\(2\\)"},{key:"d",label:"\\(3.25\\)"}],answer:{x1:"b",x2:"c",x3:"d",x4:"a"},explanation:"\\(f(0.5)=1.25\\), \\(f(1)=2\\), \\(f(1.5)=3.25\\), \\(f(2)=5\\)."},
         {id:"2.5",type:"tf",pts:5,label:"2.5",prompt:"La suma \\(5.75\\) sobreestima el valor exacto de la integral.",answer:true,explanation:"\\(S_4=5.75 > \\dfrac{14}{3}\\approx4.67\\) (valor exacto)."}
       ]
     },
     {
       id:3, title:"Ejercicio 3 · Método de sustitución", points:25,
-      intro:"Sea \\(\\displaystyle\\int x^2\\sqrt{x^3+7}\\,dx\\).",
+      intro:"Resuelve la siguiente integral \\(\\displaystyle\\int x^2\\sqrt{x^3+7}\\,dx\\).",
       items:[
         {id:"3.1",type:"mc",pts:5,label:"3.1",prompt:"La sustitución adecuada es:",options:["\\(u=x^2\\)","\\(u=\\sqrt{x^3+7}\\)","\\(u=x^3+7\\)","\\(u=x^3\\)"],answer:2,explanation:"\\(u=x^3+7\\) → \\(du=3x^2\\,dx\\)."},
-        {id:"3.2",type:"fb",pts:5,label:"3.2",prompt:"Si \\(u=x^3+7\\), entonces \\(du=\\) [blank:du] \\(\\,dx\\). Por tanto \\(x^2\\,dx=\\) [blank:xdx].",blanks:[{key:"du",label:"(a)",placeholder:"derivada",accept:["3x^2","3x²","3 x^2"]},{key:"xdx",label:"(b)",placeholder:"du",accept:["\\frac{du}{3}","\\dfrac{du}{3}","du/3","\\frac{1}{3}du","\\dfrac{1}{3}du"]}],explanation:"\\(du=3x^2\\,dx\\), \\(x^2\\,dx=\\dfrac{du}{3}\\)."},
-        {id:"3.3",type:"ord",pts:5,label:"3.3 (Ordenar)",prompt:"Ordena los pasos (1-4):",steps:["Integrar en \\(u\\): \\(\\dfrac{2}{3}u^{3/2}+C\\).","Identificar \\(u\\) y calcular \\(du\\).","Sustituir \\(u=x^3+7\\) en el resultado.","Reescribir la integral en términos de \\(u\\)."],answer:[3,1,4,2],explanation:"Orden: 1) identificar u y calcular du; 2) reescribir la integral en u; 3) integrar en u; 4) sustituir u = x³ + 7."},
-        {id:"3.4",type:"fs",pts:5,label:"3.4",prompt:"Completa:",displayMath:"\\int x^2\\sqrt{x^3+7}\\,dx = \\frac{1}{3}\\int u^{1/2}\\,du = [blank]+C.",accept:["\\frac{2}{9}u^{3/2}","\\dfrac{2}{9}u^{3/2}","2/9 u^{3/2}","2u^{3/2}/9","(2/9)u^{3/2}","(2/9)u^(3/2)","2/9u^(3/2)","\\frac{2}{9}u^{\\frac{3}{2}}"],explanation:"\\(\\dfrac{1}{3}\\cdot\\dfrac{2}{3}u^{3/2}=\\dfrac{2}{9}u^{3/2}\\)."},
+        {id:"3.2",type:"fb",pts:5,label:"3.2",prompt:"Si \\(u=x^3+7\\), entonces \\(du=\\) [blank:du] \\(\\,dx\\). Por lo tanto \\(x^2\\,dx=\\) [blank:xdx].",blanks:[{key:"du",label:"(a)",placeholder:"derivada",accept:["3x^2","3x²","3 x^2"]},{key:"xdx",label:"(b)",placeholder:"du",accept:["\\frac{du}{3}","\\dfrac{du}{3}","du/3","\\frac{1}{3}du","\\dfrac{1}{3}du"]}],explanation:"\\(du=3x^2\\,dx\\), \\(x^2\\,dx=\\dfrac{du}{3}\\)."},
+        {id:"3.3",type:"ord",pts:5,label:"3.3 (Ordenar)",prompt:"Ordena los pasos a seguir (1-4):",steps:["Integrar en \\(u\\): \\(\\dfrac{2}{3}u^{3/2}+C\\).","Identificar \\(u\\) y calcular \\(du\\).","Sustituir \\(u=x^3+7\\) en el resultado.","Reescribir la integral en términos de \\(u\\)."],answer:[3,1,4,2],explanation:"Orden: 1) identificar u y calcular du; 2) reescribir la integral en u; 3) integrar en u; 4) sustituir u = x³ + 7."},
+        {id:"3.4",type:"fs",pts:5,label:"3.4",prompt:"Completar:",displayMath:"\\int x^2\\sqrt{x^3+7}\\,dx = \\frac{1}{3}\\int u^{1/2}\\,du = [blank]+C.",accept:["\\frac{2}{9}u^{3/2}","\\dfrac{2}{9}u^{3/2}","2/9 u^{3/2}","2u^{3/2}/9","(2/9)u^{3/2}","(2/9)u^(3/2)","2/9u^(3/2)","\\frac{2}{9}u^{\\frac{3}{2}}"],explanation:"\\(\\dfrac{1}{3}\\cdot\\dfrac{2}{3}u^{3/2}=\\dfrac{2}{9}u^{3/2}\\)."},
         {id:"3.5",type:"tf",pts:5,label:"3.5",prompt:"El resultado es \\(\\dfrac{2}{9}(x^3+7)^{3/2}+C\\).",answer:true,explanation:"Verificación: \\(\\dfrac{d}{dx}\\left[\\dfrac{2}{9}(x^3+7)^{3/2}\\right]=x^2\\sqrt{x^3+7}\\). Es verdadero."}
       ]
     },
     {
       id:4, title:"Ejercicio 4 · Área entre curvas", points:25,
-      intro:"Curvas: \\(y=x+2\\) y \\(y=x^2\\).", viz:"area",
+      intro:"Calcula el área de la región que se encuentra entre las curvas: \\(y=x+2\\) y \\(y=x^2\\).", viz:"area",
       items:[
-        {id:"4.1",type:"mc",pts:5,label:"4.1",prompt:"Puntos de intersección:",options:["\\(x=-1\\) y \\(x=2\\)","\\(x=0\\) y \\(x=2\\)","\\(x=-2\\) y \\(x=1\\)","\\(x=-1\\) y \\(x=1\\)"],answer:0,explanation:"\\(x+2=x^2\\) → \\(x=-1,2\\)."},
-        {id:"4.2",type:"tf",pts:5,label:"4.2",prompt:"En \\([-1,2]\\), \\(y=x+2\\) está por encima de \\(y=x^2\\).",answer:true,explanation:"\\(x+2\\ge x^2\\) en el intervalo."},
-        {id:"4.3",type:"fb",pts:5,label:"4.3",prompt:"\\(A=\\displaystyle\\int_{a}^{b}f(x)\\,dx\\). \\(a=\\) [blank:a]. \\(b=\\) [blank:b]. \\(f(x)=\\) [blank:f].",blanks:[{key:"a",label:"(a)",placeholder:"a",accept:["-1","- 1"]},{key:"b",label:"(b)",placeholder:"b",accept:["2"]},{key:"f",label:"(c)",placeholder:"f(x)",accept:["x+2-x^2","x+2 - x^2","(x+2-x^2)","(x+2)-x^2"]}],explanation:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)."},
+        {id:"4.1",type:"mc",pts:5,label:"4.1",prompt:"Calcula los puntos de intersección:",options:["\\(x=-1\\) y \\(x=2\\)","\\(x=0\\) y \\(x=2\\)","\\(x=-2\\) y \\(x=1\\)","\\(x=-1\\) y \\(x=1\\)"],answer:0,explanation:"\\(x+2=x^2\\) → \\(x=-1,2\\)."},
+        {id:"4.2",type:"tf",pts:5,label:"4.2",prompt:"En el intervalo cerrado \\([-1,2]\\), la cruva \\(y=x+2\\) está por encima de \\(y=x^2\\).",answer:true,explanation:"\\(x+2\\ge x^2\\) en el intervalo."},
+        {id:"4.3",type:"fb",pts:5,label:"4.3",prompt:"\\(A=\\displaystyle\\int_{a}^{b}h(x)\\,dx\\). \\(a=\\) [blank:a], \\(b=\\) [blank:b], \\(h(x)=\\) [blank:f-g].",blanks:[{key:"a",label:"",placeholder:"a",accept:["-1","- 1"]},{key:"b",label:"",placeholder:"b",accept:["2"]},{key:"f",label:"",placeholder:"integrando",accept:["x+2-x^2","x+2 - x^2","(x+2-x^2)","(x+2)-x^2"]}],explanation:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)."},
         {id:"4.4",type:"fs",pts:5,label:"4.4",prompt:"Completa:",displayMath:"A=\\left[\\frac{x^2}{2}+2x-\\frac{x^3}{3}\\right]_{-1}^{2} = [blank]\\ \\text{u}^2.",accept:["\\frac{9}{2}","\\dfrac{9}{2}","9/2","4.5"],explanation:"\\(A=\\dfrac{9}{2}\\)."},
-        {id:"4.5",type:"mat",pts:5,label:"4.5 (Emparejamiento)",prompt:"Empareja cada paso con su descripción:",left:[{key:"s1",label:"Igualar \\(x+2=x^2\\)"},{key:"s2",label:"\\(x+2\\ge x^2\\) en \\([-1,2]\\)"},{key:"s3",label:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)"},{key:"s4",label:"\\(\\dfrac{9}{2}\\)"}],right:[{key:"a",label:"Plantear la integral"},{key:"b",label:"Evaluar el área"},{key:"c",label:"Hallar intersecciones"},{key:"d",label:"Determinar curva superior"}],answer:{s1:"c",s2:"d",s3:"a",s4:"b"},explanation:"c→intersecciones, d→curva superior, a→integral, b→área."}
+        {id:"4.5",type:"mat",pts:5,label:"4.5 (Emparejamiento)",prompt:"Empareja cada paso con su descripción:",left:[{key:"s1",label:"Igualar \\(x+2=x^2\\)"},{key:"s2",label:"\\(x+2\\ge x^2\\) en \\([-1,2]\\)"},{key:"s3",label:"\\(\\int_{-1}^{2}(x+2-x^2)\\,dx\\)"},{key:"s4",label:"\\(\\dfrac{9}{2}\\)"}],right:[{key:"a",label:"Plantear la integral"},{key:"b",label:"Evaluar calcular el área"},{key:"c",label:"Hallar intersecciones"},{key:"d",label:"Determinar curva superior"}],answer:{s1:"c",s2:"d",s3:"a",s4:"b"},explanation:"c→intersecciones, d→curva superior, a→integral, b→área."}
       ]
     }
   ]
@@ -1983,16 +1983,16 @@ function generateStatsPDF(){
    REFERENCE
    ============================================================ */
 function openReference(){
-  document.getElementById('refModal').innerHTML=`<h2>📖 Referencia Rápida · Cálculo Integral</h2><button class="btn btn-outline btn-sm" onclick="closeReference()" style="float:right">✕</button>
+  document.getElementById('refModal').innerHTML=`<h2>📖 Formulario Rápido · Cálculo Integral</h2><button class="btn btn-outline btn-sm" onclick="closeReference()" style="float:right">✕</button>
   <div style="margin-top:14px">
-    <h3 style="color:var(--curvauno);font-size:.92rem;margin-bottom:6px">Reglas de integración</h3>
+    <h3 style="color:var(--curvauno);font-size:.92rem;margin-bottom:6px">Reglas de integración básicas</h3>
     <ul style="font-size:.85rem;padding-left:18px;line-height:1.6">
       <li>\\(\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1}+C\\) (para \\(n \\ne -1\\))</li>
       <li>\\(\\int \\dfrac{1}{x}\\,dx = \\ln|x|+C\\)</li>
       <li>\\(\\int k\\,dx = kx+C\\)</li>
       <li>\\(\\int [f(x) \\pm g(x)]\\,dx = \\int f\\,dx \\pm \\int g\\,dx\\)</li>
     </ul>
-    <h3 style="color:var(--curvauno);font-size:.92rem;margin:12px 0 6px">Sustitución</h3>
+    <h3 style="color:var(--curvauno);font-size:.92rem;margin:12px 0 6px">Método de Sustitución</h3>
     <p style="font-size:.85rem">Si \\(u=g(x)\\), entonces \\(du=g'(x)\\,dx\\) y \\(\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du\\).</p>
     <h3 style="color:var(--curvados);font-size:.92rem;margin:12px 0 6px">Sumas de Riemann</h3>
     <ul style="font-size:.85rem;padding-left:18px;line-height:1.6">
