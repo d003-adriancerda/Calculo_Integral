@@ -2544,7 +2544,7 @@ function abrirRevision(ex){
       <h3>Calificación final</h3>
       <div class="config-row">
         <label>Calificación final (0–100):</label>
-        <input type="number" id="revFinal" min="0" max="100" step="1" value="${finalInicial}" style="width:110px" oninput="this.dataset.manual='1'">
+<input type="number" id="revFinal" min="0" max="100" step="1" value="${Math.round(finalInicial)}" data-manual="${ex.puntajeFinal!=null?'1':''}" style="width:110px" oninput="marcarFinalManual()">
         <button class="btn btn-sm btn-outline" onclick="sincronizarFinal()">↺ Usar calculada</button>
       </div>
       <label style="font-size:.85rem;font-weight:500">Comentarios generales para el alumno</label>
@@ -2616,6 +2616,7 @@ function onEjInput(inp){
 }
 
 /* Recalcula colores por ítem, puntajes, total y calificación final. */
+/* Recalcula colores por ítem, puntajes, total y calificación final. */
 function recalcularRevision(){
   if(!REV) return;
   const ovr=leerAjustesRevision();
@@ -2654,16 +2655,27 @@ function recalcularRevision(){
 
   const calc=document.getElementById('revCalc');
   if(calc) calc.textContent=fmt(s.total);
+
+  /* La final sigue a la calculada mientras el docente no la haya escrito a mano */
   const f=document.getElementById('revFinal');
   if(f && f.dataset.manual!=='1') f.value=Math.round(s.total);
 
   REV.ovr=ovr; REV.ej=ej; REV.s=s;
 }
 
+/* El docente escribió la calificación final: deja de seguir a la calculada */
+function marcarFinalManual(){
+  const f=document.getElementById('revFinal');
+  if(f) f.dataset.manual='1';
+}
+
+/* Botón «Usar calculada»: vuelve a tomar el total calculado */
 function sincronizarFinal(){
   const f=document.getElementById('revFinal');
-  if(!f) return;
+  if(!f || !REV) return;
+  const s=evaluateExam(REV.ans, leerAjustesRevision(), leerAjustesEjercicio());
   f.dataset.manual='';
+  f.value=Math.round(s.total);
   recalcularRevision();
 }
 
