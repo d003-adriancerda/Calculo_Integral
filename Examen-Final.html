@@ -1,8 +1,9 @@
 <!-- ══════════════════════════════════════════════════════════════════
      EXAMEN FINAL · CÁLCULO INTEGRAL · UNITI
-     VERSIÓN: v6.0 · calificación calculada por el docente desde respuestas,
-     visualización de calificación preliminar al alumno, revisión por
-     alumno con decisión de calificación final, reintento de envío.
+     VERSIÓN: v6.1 · calificación calculada por el docente desde respuestas,
+     puntaje manual por ejercicio, visualización de calificación preliminar
+     al alumno, revisión por alumno con decisión de calificación final,
+     reintento de envío.
      ══════════════════════════════════════════════════════════════════ -->
 <html lang="es">
 <head>
@@ -240,6 +241,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
 .rev-bad{color:var(--danger);font-weight:600}
 .rev-select{padding:4px 6px;border:1px solid var(--lineas);border-radius:4px;font-family:inherit;font-size:.82rem;background:#fff}
 .rev-textarea{width:100%;min-height:70px;padding:10px;border:1px solid var(--lineas);border-radius:6px;font-family:inherit;font-size:.9rem;background:#fff}
+.rev-ej-score{width:70px;padding:4px 6px;border:1.5px solid var(--institucional);border-radius:4px;font-family:inherit;font-size:.9rem;font-weight:600;color:var(--institucional);text-align:center;background:#fff}
 /* PROFESSOR DASHBOARD */
 .prof-tabs{display:flex;gap:4px;border-bottom:2px solid var(--lineas);margin-bottom:18px;flex-wrap:wrap}
 .prof-tab{padding:10px 18px;background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;display:flex;align-items:center;gap:6px}
@@ -457,7 +459,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
     <!-- PROFESSOR VIEW -->
     <div id="profView" class="hidden">
       <section class="info-card">
-        <h2>🎓 Panel del Docente · Dr. J. Adrián Cerda R. <span style="font-size:.72rem;font-weight:600;color:var(--muted);vertical-align:middle">· v6.0</span></h2>
+        <h2>🎓 Panel del Docente · Dr. J. Adrián Cerda R. <span style="font-size:.72rem;font-weight:600;color:var(--muted);vertical-align:middle">· v6.1</span></h2>
         <div class="prof-tabs">
           <button class="prof-tab active" data-ptab="students" onclick="switchProfTab('students')">👥 Estudiantes</button>
           <button class="prof-tab" data-ptab="config" onclick="switchProfTab('config')">⚙️ Configuración</button>
@@ -552,7 +554,7 @@ body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--
         <li><strong>Modo alternativo:</strong> ventanas de apertura independientes por ejercicio y minutos propios por ejercicio. El cronómetro de cada ejercicio arranca cuando el alumno lo abre.</li>
         <li><strong>Fase 2:</strong> El alumno responde y envía → se guardan sus respuestas (no su calificación).</li>
         <li><strong>Fase 3:</strong> El docente calcula la calificación preliminar desde las respuestas (automático al cerrar el examen o con "Calificar todos"). El alumno la ve con la leyenda de validación.</li>
-        <li><strong>Fase 4:</strong> El docente abre cada examen, revisa ítem por ítem, decide la calificación final y autoriza o rechaza.</li>
+        <li><strong>Fase 4:</strong> El docente abre cada examen, revisa ítem por ítem, puede asignar puntaje manual por ejercicio, decide la calificación final y autoriza o rechaza.</li>
         <li><strong>Evidencias:</strong> el alumno envía archivos mediante Apps Script, que verifica la sesión de Firebase.</li>
       </ul>
     </details>
@@ -680,7 +682,7 @@ let especialesLoaded = false;
 let profUnsubscribe = null;
 let cfgProfUnsub = null;
 let allStudentExams = [];
-let REV = null; /* revisión abierta: { examId, ans, ovr, s } */
+let REV = null; /* revisión abierta: { examId, ans, ovr, ej, s } */
 
 function initFirebase(){
   if (typeof window.FIREBASE_CONFIG !== 'undefined'
@@ -1462,6 +1464,7 @@ function drawArea(){const cv=document.getElementById('areaCanvas');if(!cv)return
    EVALUACIÓN (función pura: sirve al alumno y al docente)
    ans   = respuestas a evaluar
    ovr   = decisiones del docente por ítem: { "1.1": true | false }
+   ovrEj = puntaje manual por ejercicio:   { 1: 20, 3: 15 }
    ============================================================ */
 function evaluateItem(item, ans = STATE.answers, ovr = {}){
   if(ovr[item.id]===true)return{correct:true,manual:true};
@@ -1484,7 +1487,7 @@ function evaluateItem(item, ans = STATE.answers, ovr = {}){
   if(item.type==='fs')return{correct:matchesAny(a,item.accept)};
   return{correct:false};
 }
-function evaluateExam(ans = STATE.answers, ovr = {}){
+function evaluateExam(ans = STATE.answers, ovr = {}, ovrEj = {}){
   const perExercise=[];let total=0;
   EXAM.exercises.forEach(ex=>{
     let exPoints=0;
@@ -1493,7 +1496,11 @@ function evaluateExam(ans = STATE.answers, ovr = {}){
       if(r.correct)exPoints+=item.pts;
       return{id:item.id,pts:item.pts,correct:!!r.correct,manual:!!r.manual,unanswered:!!r.unanswered};
     });
-    perExercise.push({id:ex.id,title:ex.title,points:ex.points,earned:exPoints,items});
+    const automatico=exPoints;
+    const pj=ovrEj[ex.id];
+    const manualEj=(typeof pj==='number' && !isNaN(pj));
+    if(manualEj) exPoints=pj;
+    perExercise.push({id:ex.id,title:ex.title,points:ex.points,earned:exPoints,automatico,manualEj,items});
     total+=exPoints;
   });
   return{total,perExercise,maxTotal:100};
@@ -2317,8 +2324,8 @@ function abrirTodosHoy(mat){
 /* ============================================================
    CALIFICACIÓN (docente)
    La nota se calcula SIEMPRE desde las respuestas y las decisiones
-   del docente (ajustesDocente). El alumno no escribe calificaciones.
-   No cambia el estado de los registros: solo actualiza puntajeAuto.
+   del docente (ajustesDocente y ajustesEjercicio). El alumno no escribe
+   calificaciones. No cambia el estado de los registros.
    ============================================================ */
 async function calificarRegistros(){
   if(!FIREBASE_ENABLED){ toast('Modo demo: no disponible','warning'); return null; }
@@ -2329,7 +2336,7 @@ async function calificarRegistros(){
     snap.docs.forEach(d=>{
       const x = d.data();
       if(x.estado === 'autorizado') return; /* ya validado: no se recalcula */
-      const s = evaluateExam(x.respuestas || {}, x.ajustesDocente || {});
+      const s = evaluateExam(x.respuestas || {}, x.ajustesDocente || {}, x.ajustesEjercicio || {});
       batch.update(d.ref, {
         ...limpiarParaFirestore({ puntajeAuto: s.total, detalleEjercicios: s.perExercise }),
         calificadoEn: firebase.firestore.FieldValue.serverTimestamp()
@@ -2405,10 +2412,9 @@ async function toggleDriveReception(){
 }
 
 /* ============================================================
-   REVISIÓN DOCENTE: abrir examen, decidir ítems y calificación final
+   REVISIÓN DOCENTE: abrir examen, decidir ítems, puntaje por
+   ejercicio y calificación final
    ============================================================ */
-function letraDe(item, key){ return ''; } /* reservado */
-
 function formatRespuesta(item, a){
   const vacio='<em>sin responder</em>';
   if(item.type==='mc') return a==null ? vacio : `${letraOpc(a)} ${item.options[a]??''}`;
@@ -2453,12 +2459,27 @@ function reviewStudent(examId){
 function abrirRevision(ex){
   const ans = ex.respuestas || {};
   const ovr0 = ex.ajustesDocente || {};
-  const s = evaluateExam(ans, ovr0);
-  REV = { examId: ex.id, ans, ovr: ovr0, s };
+  const ej0 = ex.ajustesEjercicio || {};
+  const s = evaluateExam(ans, ovr0, ej0);
+  REV = { examId: ex.id, ans, ovr: ovr0, ej: ej0, s };
 
   let filas='';
   EXAM.exercises.forEach(e=>{
-    filas+=`<tr class="rev-ex"><td colspan="5"><strong>${esc(e.title)} (${e.points} pts)</strong></td></tr>`;
+    const pe = s.perExercise.find(p=>p.id===e.id);
+    const manual = typeof ej0[e.id]==='number';
+    filas+=`<tr class="rev-ex">
+      <td colspan="4"><strong>${esc(e.title)} (${e.points} pts)</strong></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-size:.8rem">Puntaje:</span>
+          <input type="number" class="rev-ej-score" data-ej="${e.id}" data-max="${e.points}"
+            data-manual="${manual?'1':''}" min="0" max="${e.points}" step="1"
+            value="${pe.earned}" oninput="onEjInput(this)">
+          <span style="font-size:.8rem">/ ${e.points}</span>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted)">Automático: <span class="rev-ej-auto" data-ej="${e.id}">${pe.automatico}</span></div>
+      </td>
+    </tr>`;
     e.items.forEach(item=>{
       const auto=evaluateItem(item, ans, {});
       const dec = ovr0[item.id]===true ? 'true' : ovr0[item.id]===false ? 'false' : '';
@@ -2488,14 +2509,14 @@ function abrirRevision(ex){
 
     <div class="score-display">
       <div>Calificación calculada: <span class="big-score" id="revCalc">${s.total}</span><span class="max-score">/100</span></div>
-      <div class="status">Se recalcula al cambiar cualquier decisión por ítem.</div>
+      <div class="status">Se recalcula al cambiar cualquier decisión por ítem o puntaje por ejercicio. Si borras un puntaje de ejercicio, vuelve al automático.</div>
     </div>
 
     <div class="results-section">
-      <h3>Respuestas por ítem</h3>
+      <h3>Respuestas por ítem y puntaje por ejercicio</h3>
       <div style="overflow-x:auto">
         <table class="rev-table">
-          <thead><tr><th>Ítem</th><th>Respuesta del alumno</th><th>Respuesta correcta</th><th>Resultado automático</th><th>Tu decisión</th></tr></thead>
+          <thead><tr><th>Ítem</th><th>Respuesta del alumno</th><th>Respuesta correcta</th><th>Resultado automático</th><th>Tu decisión / puntaje</th></tr></thead>
           <tbody>${filas}</tbody>
         </table>
       </div>
@@ -2525,7 +2546,7 @@ function abrirRevision(ex){
   if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('resultsModal')]).catch(()=>{});
 }
 
-/* Lee las decisiones del docente en la revisión abierta. */
+/* Lee las decisiones del docente por ítem en la revisión abierta. */
 function leerAjustesRevision(){
   const ovr={};
   document.querySelectorAll('#resultsModal .rev-select').forEach(sel=>{
@@ -2535,12 +2556,51 @@ function leerAjustesRevision(){
   return ovr;
 }
 
+/* Lee solo los puntajes de ejercicio escritos a mano por el docente. */
+function leerAjustesEjercicio(){
+  const ej={};
+  document.querySelectorAll('#resultsModal .rev-ej-score').forEach(inp=>{
+    if(inp.dataset.manual==='1'){
+      const v=parseInt(inp.value,10);
+      if(!isNaN(v)) ej[inp.dataset.ej]=v;
+    }
+  });
+  return ej;
+}
+
+/* Valida que cada puntaje de ejercicio esté entre 0 y su máximo. */
+function validarPuntajesEjercicio(ej){
+  for(const ex of EXAM.exercises){
+    const v=ej[ex.id];
+    if(v!=null && (v<0 || v>ex.points)){
+      toast(`El puntaje del ejercicio ${ex.id} debe estar entre 0 y ${ex.points}`,'error');
+      return false;
+    }
+  }
+  return true;
+}
+
+/* Al escribir en un puntaje de ejercicio: marca como manual (o automático si quedó vacío) y recalcula. */
+function onEjInput(inp){
+  inp.dataset.manual = inp.value.trim()==='' ? '' : '1';
+  recalcularRevision();
+}
+
 /* Recalcula en vivo al cambiar una decisión. Si la calificación final no fue editada a mano, la sigue. */
 function recalcularRevision(){
   if(!REV) return;
   const ovr=leerAjustesRevision();
-  const s=evaluateExam(REV.ans, ovr);
-  REV.ovr=ovr; REV.s=s;
+  const ej=leerAjustesEjercicio();
+  const s=evaluateExam(REV.ans, ovr, ej);
+  REV.ovr=ovr; REV.ej=ej; REV.s=s;
+
+  s.perExercise.forEach(p=>{
+    const inp=document.querySelector(`#resultsModal .rev-ej-score[data-ej="${p.id}"]`);
+    const aut=document.querySelector(`#resultsModal .rev-ej-auto[data-ej="${p.id}"]`);
+    if(aut) aut.textContent=p.automatico;
+    if(inp && inp.dataset.manual!=='1') inp.value=p.earned;
+  });
+
   const calc=document.getElementById('revCalc');
   if(calc) calc.textContent=s.total;
   const f=document.getElementById('revFinal');
@@ -2553,18 +2613,21 @@ function sincronizarFinal(){
   recalcularRevision();
 }
 
-/* Guarda decisiones y calificación calculada sin autorizar. */
+/* Guarda decisiones, puntajes por ejercicio y calificación calculada sin autorizar. */
 async function guardarAjustes(examId){
   if(!FIREBASE_ENABLED){ toast('Modo demo: no se guarda','warning'); return false; }
-  const ovr=leerAjustesRevision();
   const ex=allStudentExams.find(e=>e.id===examId);
   if(!ex) return false;
-  const s=evaluateExam(ex.respuestas||{}, ovr);
+  const ovr=leerAjustesRevision();
+  const ej=leerAjustesEjercicio();
+  if(!validarPuntajesEjercicio(ej)) return false;
+  const s=evaluateExam(ex.respuestas||{}, ovr, ej);
   const comentarios=document.getElementById('revComments')?.value||'';
   try{
     await FB.db.collection(examConfig.collection).doc(examId).update({
       ...limpiarParaFirestore({
         ajustesDocente: ovr,
+        ajustesEjercicio: ej,
         puntajeAuto: s.total,
         detalleEjercicios: s.perExercise,
         comentarios
@@ -2590,9 +2653,11 @@ async function autorizarRegistro(examId){
   const f=document.getElementById('revFinal');
   const nota=parseInt(f?.value,10);
   if(isNaN(nota)||nota<0||nota>100){ toast('La calificación final debe ser un número de 0 a 100','error'); return; }
+  const ej=leerAjustesEjercicio();
+  if(!validarPuntajesEjercicio(ej)) return;
   if(!confirm(`¿Autorizar el examen de ${ex.nombre||'—'} con calificación final ${nota}/100? El alumno la verá como validada.`)) return;
   const ovr=leerAjustesRevision();
-  const s=evaluateExam(ex.respuestas||{}, ovr);
+  const s=evaluateExam(ex.respuestas||{}, ovr, ej);
   const comentarios=document.getElementById('revComments')?.value||'';
   try{
     await FB.db.collection(examConfig.collection).doc(examId).update({
@@ -2602,6 +2667,7 @@ async function autorizarRegistro(examId){
         puntajeAuto: s.total,
         detalleEjercicios: s.perExercise,
         ajustesDocente: ovr,
+        ajustesEjercicio: ej,
         comentarios,
         autorizadoPor: "Dr. J. Adrián Cerda R."
       }),
