@@ -3001,7 +3001,18 @@ function generateStatsPDF(){
 function openReference(){
   document.getElementById('refModal').innerHTML=`<h2>📖 Formulario Rápido · Cálculo Integral</h2><button class="btn btn-outline btn-sm" onclick="closeReference()" style="float:right">✕</button>
   <div style="margin-top:14px">
-    <h3 style="color:var(--curvauno);font-size:.92rem;margin-bottom:6px">Reglas de integración básicas</h3>
+    <h3 style="color:var(--curvauno);font-size:.92rem;margin-bottom:6px">🐪 Principio del Camello</h3>
+    <p style="font-size:.85rem;line-height:1.6;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span>Simplificación:</span>
+      <span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 2px">
+        <span style="border-bottom:1.5px solid currentColor;padding:0 4px">🐪</span>
+        <span style="padding:0 4px">🐪</span>
+      </span>
+      <span>= 1</span>
+      <span style="opacity:.75">⇒</span>
+      <span>\\(\\dfrac{N}{N} = 1\\) (para \\(N \\ne 0\\))</span>
+    </p>
+    <h3 style="color:var(--curvauno);font-size:.92rem;margin:12px 0 6px">Reglas de integración básicas</h3>
     <ul style="font-size:.85rem;padding-left:18px;line-height:1.6">
       <li>\\(\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1}+C\\) (para \\(n \\ne -1\\))</li>
       <li>\\(\\int \\dfrac{1}{x}\\,dx = \\ln|x|+C\\)</li>
